@@ -42,7 +42,7 @@ runs are what use the quota, so they're spread across days.
 5. Open `01_governed_layer`, attach the **SQL warehouse**, and **Run all**. The smoke test should show 841440.53 and 2514.
 6. Open `02_verify` on the SQL warehouse and **Run all**. Every row of the last cell should say `PASS`.
 
-7. **Check that Pages are available (2 minutes).** Domains work in Free Edition (confirmed December 2026). Open **Discover** in the left sidebar and look for a **Pages** tab or **Create page**. Free Edition's limits page doesn't mention Pages, so this is the one open question left for the Databricks edition. Note the answer: it decides whether you create Pages on Day 2, and which version of the slide 11 (ontology) and demo notes you use.
+7. **Check that Pages are available (2 minutes).** Domains work in Free Edition (confirmed December 2026). Open **Discover** in the left sidebar and look for a **Pages** tab or **Create page**. Free Edition's limits page doesn't mention Pages, so this is the one open question left for the Databricks edition. Note the answer: it decides whether you create Pages on Day 2, and which version of the slide 12 (ontology) and demo notes you use.
 
 If step 5 fails, see Troubleshooting at the bottom. Fixing metric views there is the most likely work of Day 1.
 

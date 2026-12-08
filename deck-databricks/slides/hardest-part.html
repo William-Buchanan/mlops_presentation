@@ -1,10 +1,9 @@
-<section id="hardest-part" class="with-foot">
+<section id="hardest-part" class="with-foot" data-transition="fade">
 <div class="head">
 <p class="eyebrow">Then and now</p>
 <h2>The hardest part of AI isn’t AI</h2>
 </div>
 <div class="host" style="width:1664px; height:612px">
-<div class="era">
 <p class="era-tag">2015 · Machine learning in production</p>
 <div class="bx g0" style="left:0px; top:126px; width:283px; height:294px"><p class="t">Configuration</p></div>
 <div class="bx g1" style="left:292px; top:152px; width:302px; height:212px"><p class="t">Data Collection</p></div>
@@ -18,31 +17,10 @@
 <div class="bx code" style="left:628px; top:308px; width:96px; height:68px"><p class="t">ML code</p></div>
 <p class="era-cap">Only a small fraction of a real-world ML system is the ML code.</p>
 </div>
-<div class="era fragment">
-<p class="era-tag now">2026 · Agentic analytics on Databricks</p>
-<div class="bx g0" style="left:0px; top:126px; width:283px; height:294px"><p class="t">Agent instructions and tools</p><p class="s">Genie instructions, example SQL</p></div>
-<div class="bx g1" style="left:292px; top:152px; width:302px; height:212px"><p class="t">Data pipelines</p><p class="s">Ingestion and freshness</p></div>
-<div class="bx gd" style="left:610px; top:91px; width:248px; height:210px"><p class="t">Clean, tested data</p><p class="s">Quality checks and contracts</p></div>
-<div class="bx key" style="left:871px; top:110px; width:273px; height:184px"><p class="t">Ontology</p><p class="s">Genie Ontology: domains, Pages</p></div>
-<div class="bx g0" style="left:1164px; top:56px; width:262px; height:492px"><p class="t">Query engine and serving</p><p class="s">Serverless SQL warehouse</p></div>
-<div class="bx g3" style="left:1435px; top:89px; width:229px; height:214px"><p class="t">Evals and monitoring</p><p class="s">Genie benchmarks, Monitor tab</p></div>
-<div class="bx g1" style="left:752px; top:320px; width:391px; height:74px"><p class="t">Owners and review</p></div>
-<div class="bx g2" style="left:312px; top:382px; width:391px; height:159px"><p class="t">Catalog, lineage and access</p><p class="s">Unity Catalog</p></div>
-<div class="bx key" style="left:764px; top:406px; width:356px; height:142px"><p class="t">Semantic layer</p><p class="s">Metric views</p></div>
-<div class="bx code" style="left:628px; top:308px; width:96px; height:68px"><p class="t">LLM</p></div>
-<p class="era-cap">Only a small fraction of a trustworthy analytics agent is the LLM.</p>
-</div>
-</div>
 <p class="src">Figure after Sculley et al., “Hidden Technical Debt in ML Systems,” NIPS 2015, as shown by Ali Ghodsi at Spark Summit</p>
-<aside>TARGET 6:30–7:30 (one click)
+<aside>TARGET 6:30–7:00
 
 If you’ve been doing MLOps for a while, you’ve seen this picture. It’s from Google’s 2015 paper, “Hidden Technical Debt in Machine Learning Systems,” and Ali Ghodsi, the CEO of Databricks, put it on stage at Spark Summit under the title “The hardest part of AI isn’t AI.” [Check which Spark Summit and year before the talk.]
 
-That small black box is the ML code. Everything around it, collecting data, verifying it, extracting features, serving, monitoring, was where the work was, and where things broke.
-
-[CLICK] Here’s the same picture for agentic analytics on Databricks. The small box is now the LLM behind Genie. Around it: clean, tested data; Unity Catalog for lineage and access; the agent’s instructions; owners and review; benchmarks and monitoring. And the two blue boxes are what the rest of this talk is about: the semantic layer, which is metric views, and the ontology, which is Genie Ontology.
-
-The models got dramatically better. The hard part didn’t move. Data and process were the job in 2015, and they’re still the job.
-
-[Optional: Ghodsi made the same point at Data + AI Summit this June. BigDATAwire’s headline on his keynote: AI doesn’t have an intelligence problem, it has a context problem.]</aside>
+That small black box is the ML code. Everything around it, collecting data, verifying it, extracting features, serving, monitoring, was where the work was, and where things broke.</aside>
 </section>
