@@ -1,0 +1,28 @@
+<section id="demo" class="dark">
+<div class="head">
+<p class="eyebrow">Live demo · 10 minutes · Databricks Free Edition</p>
+<h2>Two Genie agents, one warehouse</h2>
+<p class="lede">Peachtree · raw schema sees 7 raw tables. Peachtree · governed sees 2 metric views and the ontology.</p>
+</div>
+<div class="lines">
+<div class="line"><p class="n">1</p><p>What was our revenue last quarter?</p></div>
+<div class="line"><p class="n">2</p><p>How many active customers do we have?</p></div>
+<div class="line"><p class="n">3</p><p>What’s our customer churn rate?</p></div>
+<div class="line"><p class="n">4</p><p>How did Atlanta do last quarter compared to the same quarter last year?</p></div>
+<div class="line"><p class="n">5</p><p>What’s our gross margin by channel?</p></div>
+</div>
+<aside>TARGET 16:45–27:00 (switch to the browser: raw agent tab, governed agent tab)
+
+Transition line: “Enough slides. Let’s ask Genie.”
+
+Runbook (full version in the script doc):
+• Ask each question in the raw agent first, then the governed agent. Open Show code on both.
+• 1 Revenue (2:30): raw ≈ $1,137,530 (total_amount, calendar Q3) → governed $841,441 (FY2026-Q3, net revenue).
+• 2 Active customers (1:30): raw ≈ 9,431 (account_status) → governed 2,514.
+• 3 Churn (1:15): raw ≈ 14.6% or a cancellation rate → governed 32.1%.
+• 4 Atlanta (2:15): raw ≈ −26.9% (city stores, calendar Q3) → governed +21.4%. Follow-up: “break that down by store.” Buckhead down, Alpharetta new at $58K.
+• 5 Margin (1:00): raw computes a “margin” → governed calls check_not_modeled and routes to Finance FP&A.
+• Under the hood (1:00): Discover > Peachtree domain. Show the certified Atlanta Metro Page and the assets (no raw tables). Then the Benchmarks tab. [If Pages aren’t available: show the domain’s assets, then the orders_metrics YAML in Catalog Explorer.]
+• Raw-agent numbers are what Genie said in rehearsal; read the actual number off the screen.
+• If Databricks is down or out of quota: play the backup recording, or switch to the browser demo page.</aside>
+</section>

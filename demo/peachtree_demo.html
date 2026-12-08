@@ -1,0 +1,716 @@
+<title>Peachtree Ask-the-Data</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: projector-first two-column face-off (naive vs governed) under a question rail; tabs for the layers themselves. */
+:root {
+  --bg: #F3F5F8; --surface: #FCFCFD; --sunken: #ECEFF4; --line: #D9DEE6;
+  --ink: #131925; --ink-2: #455064; --muted: #667085;
+  --gov: #2456C9; --gov-ink: #1C449F; --gov-soft: #E5ECFA;
+  --naive: #C45F0C; --naive-ink: #8F4407; --naive-soft: #FBECDF;
+  --neutral-bar: #9AA3B2; --ok: #1B7A4B;
+  --sans: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F131A; --surface: #161B24; --sunken: #0B0F15; --line: #283041;
+  --ink: #E7EBF2; --ink-2: #B3BCCB; --muted: #8C96A7;
+  --gov: #6189EC; --gov-ink: #A3BCF6; --gov-soft: #18223B;
+  --naive: #D9782A; --naive-ink: #F2AC72; --naive-soft: #2E1F10;
+  --neutral-bar: #5D6778; --ok: #5CC68E; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0F131A; --surface: #161B24; --sunken: #0B0F15; --line: #283041;
+  --ink: #E7EBF2; --ink-2: #B3BCCB; --muted: #8C96A7;
+  --gov: #6189EC; --gov-ink: #A3BCF6; --gov-soft: #18223B;
+  --naive: #D9782A; --naive-ink: #F2AC72; --naive-soft: #2E1F10;
+  --neutral-bar: #5D6778; --ok: #5CC68E; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.brand b { font-size: 22px; letter-spacing: -.01em; }
+.brand span { color: var(--muted); font-size: 15px; }
+.asof { font: 500 13px var(--mono); color: var(--ink-2); background: var(--sunken); border: 1px solid var(--line); padding: 4px 10px; border-radius: 999px; }
+nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 18px; border-bottom: 1px solid var(--line); }
+nav.tabs button { font: 500 15px var(--sans); color: var(--ink-2); background: none; border: 0; padding: 10px 14px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--gov); outline-offset: 2px; }
+
+.rail { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 8px; }
+.rail button { font: 500 14px var(--sans); color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+.rail button kbd { font: 500 12px var(--mono); color: var(--muted); }
+.rail button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.rail button[aria-pressed="true"] kbd { color: var(--bg); opacity: .7; }
+.question { font-size: clamp(26px, 3.4vw, 40px); font-weight: 600; letter-spacing: -.015em; line-height: 1.15; margin: 18px 0 22px; text-wrap: balance; }
+.question::before { content: "\201C"; color: var(--muted); }
+.question::after { content: "\201D"; color: var(--muted); }
+
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 860px) { .duel { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 22px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.card.naive { border-top: 4px solid var(--naive); }
+.card.gov { border-top: 4px solid var(--gov); }
+.card-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.card-head h2 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: .02em; text-transform: uppercase; color: var(--ink-2); }
+.card-head p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.pill { font: 600 12px var(--sans); letter-spacing: .04em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.naive .pill { background: var(--naive-soft); color: var(--naive-ink); }
+.gov .pill { background: var(--gov-soft); color: var(--gov-ink); }
+.answer { font-size: clamp(34px, 4vw, 48px); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.answer.small { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.2; }
+.caption { color: var(--ink-2); margin-top: 6px; font-size: 15px; }
+.sect-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+ul.trace { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+ul.trace li { display: grid; grid-template-columns: minmax(90px, 30%) 1fr auto; gap: 10px; align-items: baseline; font-size: 14.5px; padding: 6px 0; border-top: 1px solid var(--line); }
+ul.trace li:first-child { border-top: 0; }
+.term { font-family: var(--mono); font-size: 13.5px; color: var(--ink); overflow-wrap: anywhere; }
+.basis { font: 600 11px var(--sans); letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.basis.certified, .basis.rule { background: var(--gov-soft); color: var(--gov-ink); }
+.basis.guess, .basis.assumption, .basis.unresolved { background: var(--naive-soft); color: var(--naive-ink); }
+.conf { display: flex; gap: 10px; align-items: center; font-size: 14.5px; padding: 10px 12px; border-radius: 8px; background: var(--sunken); }
+.conf b { font-weight: 600; }
+.dots { display: flex; gap: 3px; }
+.dots i { width: 10px; height: 10px; border-radius: 3px; background: var(--line); }
+.naive .dots i.on { background: var(--naive); }
+.gov .dots i.on { background: var(--gov); }
+details.sql summary { cursor: pointer; font-size: 14px; color: var(--ink-2); font-weight: 500; }
+pre.code { font: 13px/1.55 var(--mono); background: var(--sunken); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 8px 0 0; overflow-x: auto; white-space: pre; }
+.tbl-wrap { overflow-x: auto; }
+table.res { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; width: 100%; }
+table.res th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+table.res td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+table.res td.num, table.res th.num { text-align: right; }
+.locked { flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; min-height: 260px; color: var(--ink-2); }
+.btn { font: 600 15px var(--sans); border-radius: 8px; padding: 10px 18px; cursor: pointer; border: 1px solid transparent; }
+.btn.primary { background: var(--gov); color: #F7F9FD; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .55; cursor: default; }
+.hint { font-size: 13px; color: var(--muted); }
+.hint kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; background: var(--surface); }
+
+.why { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; }
+@media (max-width: 860px) { .why { grid-template-columns: 1fr; } }
+.why h3 { margin: 0 0 4px; font-size: 20px; letter-spacing: -.01em; }
+.delta { font-size: 15px; color: var(--ink-2); margin: 0 0 12px; }
+.delta b { color: var(--ink); }
+.why ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
+.why ol li::marker { color: var(--muted); font-weight: 600; }
+
+/* bridge chart */
+.bridge { display: grid; gap: 4px; }
+.brow { display: grid; grid-template-columns: minmax(120px, 38%) 1fr 92px; gap: 10px; align-items: center; font-size: 13.5px; padding: 3px 4px; border-radius: 6px; }
+.brow:hover { background: var(--sunken); }
+.brow .lab { color: var(--ink-2); }
+.brow.total .lab { color: var(--ink); font-weight: 600; }
+.track { position: relative; height: 20px; border-left: 1px solid var(--line); }
+.bar { position: absolute; top: 2px; height: 16px; border-radius: 3px; }
+.bar.naive { background: var(--naive); }
+.bar.gov { background: var(--gov); }
+.bar.step { background: var(--neutral-bar); }
+.brow .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 13px; padding: 8px 10px; border-radius: 6px; max-width: 280px; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+.tag-city { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .04em; color: var(--naive-ink); background: var(--naive-soft); padding: 1px 6px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+.up { color: var(--ok); }
+.facts { display: grid; gap: 10px; }
+.fact { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); }
+.fact:first-child { border-top: 0; }
+.fact b { font-size: 24px; font-variant-numeric: tabular-nums; text-align: right; }
+.fact span { color: var(--ink-2); font-size: 14.5px; }
+
+/* live */
+.ask { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 10px; }
+.ask input[type=text] { flex: 1 1 420px; min-width: 0; font: 18px var(--sans); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.chips button { font: 14px var(--sans); background: var(--sunken); color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.opts { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); margin-bottom: 16px; }
+.status { font-size: 14.5px; color: var(--ink-2); }
+.err { color: var(--naive-ink); font-size: 14.5px; }
+.notice { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--r); padding: 16px 18px; color: var(--ink-2); }
+
+/* layers */
+.layer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; }
+@media (max-width: 960px) { .layer-grid { grid-template-columns: 1fr; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; min-width: 0; }
+.panel h3 { margin: 0 0 6px; font-size: 18px; }
+.panel p { margin: 0 0 10px; color: var(--ink-2); font-size: 15px; max-width: 70ch; }
+.panel pre.code { max-height: 640px; overflow: auto; }
+.traps { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
+code { font-family: var(--mono); font-size: .92em; background: var(--sunken); padding: 1px 5px; border-radius: 4px; }
+main { position: relative; }
+main > section.off { position: absolute; left: 0; top: 0; width: 100%; visibility: hidden; pointer-events: none; height: 0; overflow: hidden; }
+.loading { padding: 60px 0; color: var(--muted); font-size: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { animation: rise .35s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><b>Peachtree Outfitters</b><span>Ask the data · a fictional Atlanta outdoor retailer</span></div>
+    <span class="asof" id="asof">Data as of Nov 30, 2026 · FY starts Feb 1</span>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-view="scenarios" id="tab-scenarios">Scenarios</button>
+    <button role="tab" aria-selected="false" data-view="live" id="tab-live">Ask live</button>
+    <button role="tab" aria-selected="false" data-view="semantic" id="tab-semantic">Semantic layer</button>
+    <button role="tab" aria-selected="false" data-view="ontology" id="tab-ontology">Ontology</button>
+    <button role="tab" aria-selected="false" data-view="data" id="tab-data">Data</button>
+  </nav>
+
+  <main>
+    <section id="view-scenarios">
+      <div class="rail" id="rail"></div>
+      <p class="hint">Each scenario runs fixed SQL that represents what each approach typically writes, so results are reproducible. Use Ask live to watch a model write its own. Keys: <kbd>1</kbd>–<kbd>5</kbd> pick a question, <kbd>Space</kbd> applies the layers.</p>
+      <div id="stage"><div class="loading">Loading 34,759 orders into the in-browser SQL engine…</div></div>
+    </section>
+
+    <section id="view-live" class="off">
+      <form class="ask" id="ask-form">
+        <input type="text" id="ask-input" placeholder="Ask anything about Peachtree’s sales, customers or stores" autocomplete="off">
+        <button class="btn primary" type="submit" id="ask-btn">Ask both</button>
+        <button class="btn ghost" type="button" id="stop-btn" hidden>Stop</button>
+      </form>
+      <div class="chips" id="chips"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="fast"> Faster model (quick tier)</label>
+        <span class="hint">Both sides get the same model and the same question. Only the context differs.</span>
+      </div>
+      <div id="live-out"></div>
+    </section>
+
+    <section id="view-semantic" class="off">
+      <div class="layer-grid">
+        <div class="panel">
+          <h3>What the semantic layer encodes</h3>
+          <p>Business definitions as versioned code: certified metrics with owners, the filters every metric must carry, the fiscal calendar, deprecated columns, and an explicit list of what is <em>not</em> modeled.</p>
+          <ul class="traps">
+            <li><code>net_revenue</code>: gross − discounts − refunds, COMPLETE orders, no TEST accounts, no tax or shipping.</li>
+            <li><code>quarter</code> means fiscal quarter. FY2026 runs Feb 1 2026 – Jan 31 2027.</li>
+            <li><code>account_status</code> is deprecated: a stale CRM flag.</li>
+            <li><code>active_customers</code>: bought in the trailing 90 days.</li>
+            <li><code>not_modeled</code>: margin, COGS, profit. Route to FP&amp;A.</li>
+          </ul>
+        </div>
+        <div class="panel"><h3>semantic_layer.yml</h3><pre class="code" id="yaml-src">Loading…</pre></div>
+      </div>
+    </section>
+
+    <section id="view-ontology" class="off">
+      <div class="layer-grid">
+        <div class="panel">
+          <h3>What the ontology encodes</h3>
+          <p>The things the business talks about, how they relate, what people call them, and the rules that pick a meaning when a word has more than one.</p>
+<pre class="mermaid">
+flowchart LR
+  Q(["“Atlanta”"]) -. default for performance questions .-> M[Market: Atlanta Metro]
+  Q -. only if “city of Atlanta” .-> CA[City: Atlanta]
+  M --- C1[Atlanta] & C2[Decatur] & C3[Marietta] & C4[Smyrna] & C5[Alpharetta] & C6[Roswell] & C7[Sandy Springs]
+  O[Order] -- placedBy --> CU[Customer]
+  CU -- residesIn --> CI[City]
+  O -- fulfilledAt --> S[Store]
+  S -- locatedIn --> CI
+  CI -- partOfMarket --> MK[Market]
+  O -- attributedTo --> MK
+</pre>
+          <p class="hint">Attribution rule: store orders count toward the store’s market; web and wholesale orders count toward the customer’s home market.</p>
+        </div>
+        <div class="panel"><h3>ontology.ttl</h3><pre class="code" id="ttl-src">Loading…</pre></div>
+      </div>
+    </section>
+
+    <section id="view-data" class="off">
+      <div class="layer-grid">
+        <div class="panel">
+          <h3>Traps planted in the data</h3>
+          <p>Every one of these exists in real warehouses. None is visible from the schema alone.</p>
+          <ol class="traps">
+            <li><code>total_amount</code> includes tax and shipping. It looks like revenue.</li>
+            <li>Cancelled, returned and TEST-status orders live in the same table as real ones.</li>
+            <li>A QA load test on Sep 8–12, 2026 wrote 60 large web orders from TEST accounts; most are marked COMPLETE.</li>
+            <li><code>customers.account_status</code> is set at onboarding and never updated.</li>
+            <li>The fiscal year starts Feb 1, so fiscal Q3 is Aug–Oct, not Jul–Sep.</li>
+            <li>The Alpharetta store opened Mar 14, 2026 and pulled north-suburb shoppers away from Buckhead.</li>
+            <li>There is no product cost anywhere, so margin cannot be computed.</li>
+          </ol>
+        </div>
+        <div class="panel"><h3>Tables</h3><div class="tbl-wrap"><table class="res" id="schema-tbl"></table></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="tip" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/alasql@4.6.6/dist/alasql.min.js"></script>
+<script>
+(() => {
+const $ = (s, el = document) => el.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v; else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  return el;
+};
+const money = v => '$' + Math.round(v).toLocaleString('en-US');
+const num = v => Math.round(v).toLocaleString('en-US');
+const pct = v => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+const q = sql => alasql(sql);
+
+let DATA = null, SCEN = [], YAML = '', TTL = '', DDL = '';
+const revealed = {};
+let current = 0;
+
+/* ---------------- scripted narrative (numbers come from live SQL) ---------------- */
+const STORY = {
+  revenue: {
+    naive: { trace: [['revenue', 'SUM(total_amount)', 'guess'], ['last quarter', 'Jul 1 – Sep 30, 2026 (calendar Q3)', 'guess'], ['which orders', 'every row in orders', 'guess']],
+             answer: r => money(r[0].revenue), caption: 'Revenue, Jul–Sep 2026' },
+    gov:   { trace: [['revenue', 'Net Revenue · certified, owner Finance', 'certified'], ['last quarter', 'FY2026-Q3 · Aug 1 – Oct 31, 2026', 'rule'], ['implicit filters', 'COMPLETE orders, no TEST accounts, net of discounts and refunds, no tax or shipping', 'certified']],
+             answer: r => money(r[0].net_revenue), caption: 'Net revenue, FY2026-Q3 (Aug 1 – Oct 31, 2026)' },
+    delta: (n, g) => `The naive answer overstates revenue by ${money(n[0].revenue - g[0].net_revenue)} (${pct(100 * (n[0].revenue / g[0].net_revenue - 1))}).`,
+    why: ['<code>total_amount</code> is what the customer paid: it includes sales tax and shipping.', 'Cancelled, returned and TEST-status orders were all summed.', 'A September QA load test wrote large fake orders, many marked COMPLETE. Only the account type gives them away.', '“Quarter” here means fiscal quarter. The fiscal year starts Feb 1.'],
+    extra: 'bridge'
+  },
+  active: {
+    naive: { trace: [['active', "customers.account_status = 'active'", 'guess'], ['customers', 'every row in customers', 'guess']],
+             answer: r => num(r[0].active_customers), caption: 'Accounts flagged “active” in the CRM' },
+    gov:   { trace: [['customers', 'STANDARD accounts only (no employees, no QA)', 'rule'], ['active', 'Active Customers · certified, owner RevOps', 'certified'], ['window', 'trailing 90 days: Sep 2 – Nov 30, 2026', 'certified']],
+             answer: r => num(r[0].active_customers), caption: 'Customers with a completed order in the last 90 days' },
+    delta: (n, g) => `The naive count is ${(n[0].active_customers / g[0].active_customers).toFixed(1)}× the governed one.`,
+    why: ['<code>account_status</code> is set when an account is created and never updated. The semantic layer marks it deprecated.', 'The governed definition is behavioral: a completed purchase in the trailing 90 days.', 'Employee and QA accounts are not customers. The ontology says so.'],
+    extra: 'active'
+  },
+  churn: {
+    naive: { trace: [['churn', "share of customers with account_status = 'inactive'", 'guess'], ['period', 'none: all time', 'guess']],
+             answer: r => r[0].churn_rate_pct.toFixed(1) + '%', caption: 'Share of accounts flagged “inactive”' },
+    gov:   { trace: [['churn', 'Customer Churn Rate (12-month) · certified, owner RevOps', 'certified'], ['not', 'order cancellation rate, account_status', 'rule'], ['base', 'STANDARD customers who bought Dec 2024 – Nov 2025', 'certified']],
+             answer: r => r[0].churn_rate_pct.toFixed(1) + '%', caption: r => `Of ${num(r[0].customers_in_base)} customers who bought in the prior 12 months, the share who did not buy again in the last 12` },
+    delta: (n, g) => `The naive answer says churn is ${n[0].churn_rate_pct.toFixed(1)}%. It is actually ${g[0].churn_rate_pct.toFixed(1)}%, more than double.`,
+    why: ['The naive model found a column that sounded right and computed a ratio from it.', 'Churn is a cohort measure: who was a customer before, and who came back.', 'The ontology separates churn (customers leaving) from cancellation (orders cancelled), the other common mix-up.'],
+    extra: 'churn'
+  },
+  atlanta: {
+    naive: { trace: [['Atlanta', "stores.city = 'Atlanta' (2 stores)", 'guess'], ['last quarter', 'Jul – Sep (calendar)', 'guess'], ['performance', 'SUM(total_amount), store orders only', 'guess']],
+             answer: r => pct(100 * (r[1].revenue / r[0].revenue - 1)), caption: r => `${money(r[0].revenue)} → ${money(r[1].revenue)}, Q3 2025 vs Q3 2026` },
+    gov:   { trace: [['Atlanta', 'Market: Atlanta Metro (7 cities, 5 stores)', 'rule'], ['attribution', 'store orders → store market; web and wholesale → customer home market', 'rule'], ['last quarter vs last year', 'FY2026-Q3 vs FY2025-Q3', 'rule'], ['performance', 'Net Revenue · certified', 'certified']],
+             answer: r => pct(100 * (r[1].net_revenue / r[0].net_revenue - 1)), caption: r => `${money(r[0].net_revenue)} → ${money(r[1].net_revenue)}, FY2025-Q3 vs FY2026-Q3` },
+    delta: (n, g) => `Same question, opposite conclusion: naive says Atlanta shrank ${Math.abs(100 * (n[1].revenue / n[0].revenue - 1)).toFixed(1)}%; governed says it grew ${(100 * (g[1].net_revenue / g[0].net_revenue - 1)).toFixed(1)}%.`,
+    why: ['In a business question, “Atlanta” means the Atlanta Metro market, not the city limits.', 'The new Alpharetta store pulled north-suburb shoppers away from Buckhead. The city-only query sees Buckhead’s drop and misses Alpharetta.', 'Web and wholesale orders from metro residents belong to the market. The naive query has no way to attribute them.'],
+    extra: 'atlanta'
+  },
+  margin: {
+    naive: { trace: [['gross margin', '(gross − discount) ÷ gross', 'guess'], ['period', 'all time', 'guess']],
+             table: true, caption: 'Confident, precise and meaningless' },
+    gov:   { status: 'unsupported',
+             trace: [['gross margin', 'Not modeled: needs product cost (COGS), which is not in the warehouse', 'unresolved'], ['route to', 'Finance FP&A, owner of COGS', 'rule'], ['closest governed metric', 'Net Revenue by channel, FY2026-Q3', 'certified']],
+             message: 'I can’t compute gross margin from governed data.', caption: 'Margin needs product cost (COGS). It lives in the ERP and isn’t loaded. Here is net revenue by channel instead.', table: true },
+    delta: () => 'The right answer here is a refusal with a route to the owner, not a number.',
+    why: ['There is no cost data anywhere. The naive query computed 1 − discount rate and labeled it margin.', 'The semantic layer lists margin under <code>not_modeled</code>, so the agent knows what it doesn’t know.', 'A declined answer with a next step is a high-confidence outcome.'],
+    extra: 'margin'
+  }
+};
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  try {
+    const [bundle, scen, yaml, ttl] = await Promise.all([
+      fetch('data/bundle.json').then(r => r.json()),
+      fetch('demo/scenarios.json').then(r => r.json()),
+      fetch('semantic/semantic_layer.yml').then(r => r.text()),
+      fetch('semantic/ontology.ttl').then(r => r.text()),
+    ]);
+    DATA = bundle; SCEN = scen; YAML = yaml; TTL = ttl;
+    for (const [name, t] of Object.entries(bundle.tables)) {
+      alasql(`CREATE TABLE ${name}`);
+      alasql.tables[name].data = t.rows.map(r => Object.fromEntries(t.cols.map((c, i) => [c, r[i]])));
+    }
+    $('#yaml-src').textContent = yaml;
+    $('#ttl-src').textContent = ttl;
+    buildSchema();
+    buildRail();
+    show(0);
+  } catch (e) {
+    $('#stage').replaceChildren(h('div', { class: 'notice', text: 'The demo data could not be loaded (' + (e.message || e) + '). Reload the page to try again.' }));
+  }
+}
+
+function buildSchema() {
+  const tbl = $('#schema-tbl');
+  tbl.append(h('tr', {}, h('th', { text: 'Table' }), h('th', { class: 'num', text: 'Rows' }), h('th', { text: 'Columns' })));
+  const lines = [];
+  for (const [name, t] of Object.entries(DATA.tables)) {
+    tbl.append(h('tr', {}, h('td', {}, h('code', { text: name })), h('td', { class: 'num', text: num(t.rows.length) }), h('td', { text: t.cols.join(', ') })));
+    const types = t.cols.map((c, i) => typeof t.rows[0][i] === 'number' ? (Number.isInteger(t.rows[0][i]) ? 'INTEGER' : 'REAL') : 'TEXT');
+    const sample = t.rows.slice(0, 2).map(r => '--   ' + JSON.stringify(r)).join('\n');
+    lines.push(`CREATE TABLE ${name} (${t.cols.map((c, i) => c + ' ' + types[i]).join(', ')});\n-- sample rows:\n${sample}`);
+  }
+  DDL = lines.join('\n\n');
+}
+
+function buildRail() {
+  const rail = $('#rail');
+  SCEN.forEach((s, i) => rail.append(h('button', { 'aria-pressed': 'false', onclick: () => show(i) }, h('kbd', { text: i + 1 }), shortName(s.id))));
+}
+const shortName = id => ({ revenue: 'Revenue', active: 'Active customers', churn: 'Churn', atlanta: 'Atlanta', margin: 'Margin' })[id];
+
+/* ---------------- scenario view ---------------- */
+function show(i) {
+  current = i;
+  [...$('#rail').children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+  const s = SCEN[i], st = STORY[s.id];
+  const nRows = q(s.naive_sql), gRows = q(s.governed_sql);
+  const stage = $('#stage');
+  stage.replaceChildren(
+    h('div', { class: 'question', text: s.question }),
+    h('div', { class: 'duel' },
+      card('naive', st.naive, nRows, s.naive_sql),
+      revealed[s.id] ? card('gov', st.gov, gRows, s.governed_sql, true) : lockedCard()),
+    revealed[s.id] ? whyPanel(s, st, nRows, gRows) : null
+  );
+}
+
+function lockedCard() {
+  return h('div', { class: 'card gov' },
+    h('div', { class: 'card-head' }, h('div', {}, h('h2', { text: 'LLM + semantic layer + ontology' }), h('p', { text: 'Same model, same question, governed context' })), h('span', { class: 'pill', text: 'Governed' })),
+    h('div', { class: 'locked' },
+      h('p', { text: 'The same model, now resolving every term through certified definitions and ontology rules before it writes SQL.' }),
+      h('button', { class: 'btn primary', onclick: reveal, text: 'Apply semantic + ontology layer' }),
+      h('span', { class: 'hint' }, 'or press ', h('kbd', { text: 'Space' }))));
+}
+function reveal() { const s = SCEN[current]; revealed[s.id] = !revealed[s.id]; show(current); }
+
+function confidence(kind, trace, status) {
+  const total = trace.length;
+  const resolved = trace.filter(t => t[2] === 'certified' || t[2] === 'rule').length;
+  let label, on;
+  if (status === 'unsupported') { label = 'Declined with a route to the owner'; on = 5; }
+  else if (status === 'clarify') { label = 'Asked a clarifying question'; on = 3; }
+  else if (kind === 'naive' || resolved === 0) { label = `Unverified: ${total - resolved} of ${total} terms guessed from column names`; on = 1; }
+  else if (resolved === total) { label = `High: ${resolved} of ${total} terms resolved to governed definitions`; on = 5; }
+  else if (total - resolved === 1) { label = `Medium: 1 assumption made`; on = 3; }
+  else { label = `Low: ${total - resolved} assumptions made`; on = 2; }
+  return h('div', { class: 'conf' },
+    h('span', { class: 'dots', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4].map(k => h('i', { class: k < on ? 'on' : '' }))),
+    h('span', {}, h('b', { text: 'Confidence ' }), label));
+}
+
+function traceList(trace) {
+  const label = { certified: 'Certified', rule: 'Ontology rule', guess: 'Guess', assumption: 'Assumption', unresolved: 'Not modeled' };
+  return h('ul', { class: 'trace' }, trace.map(([term, to, basis]) =>
+    h('li', {}, h('span', { class: 'term', text: term }), h('span', { text: to }), h('span', { class: 'basis ' + basis, text: label[basis] || basis }))));
+}
+
+function resultTable(rows, max = 12) {
+  if (!rows || !rows.length) return h('p', { class: 'hint', text: 'No rows returned.' });
+  const cols = Object.keys(rows[0]);
+  return h('div', { class: 'tbl-wrap' }, h('table', { class: 'res' },
+    h('tr', {}, cols.map(c => h('th', { class: typeof rows[0][c] === 'number' ? 'num' : '', text: c }))),
+    rows.slice(0, max).map(r => h('tr', {}, cols.map(c => {
+      const v = r[c];
+      return h('td', { class: typeof v === 'number' ? 'num' : '', text: typeof v === 'number' ? (Number.isInteger(v) ? v.toLocaleString('en-US') : v.toLocaleString('en-US', { maximumFractionDigits: 2 })) : String(v ?? '') });
+    })))));
+}
+
+function card(kind, spec, rows, sql, anim) {
+  const isNaive = kind === 'naive';
+  const cap = typeof spec.caption === 'function' ? spec.caption(rows) : spec.caption;
+  const answerBlock = spec.status === 'unsupported'
+    ? h('div', {}, h('div', { class: 'answer small', text: spec.message }), h('div', { class: 'caption', text: cap }))
+    : spec.table && !spec.answer
+      ? h('div', {}, h('div', { class: 'caption', text: cap }))
+      : h('div', {}, h('div', { class: 'answer', text: spec.answer(rows) }), h('div', { class: 'caption', text: cap }));
+  return h('div', { class: 'card ' + kind + (anim ? ' reveal' : '') },
+    h('div', { class: 'card-head' },
+      h('div', {}, h('h2', { text: isNaive ? 'LLM + raw schema' : 'LLM + semantic layer + ontology' }),
+        h('p', { text: isNaive ? 'Table and column names, a few sample rows' : 'Certified metrics, fiscal calendar, entity rules' })),
+      h('span', { class: 'pill', text: isNaive ? 'Unverified' : 'Governed' })),
+    answerBlock,
+    spec.table ? resultTable(rows) : null,
+    h('div', {}, h('div', { class: 'sect-label', text: 'How it read the question' }), traceList(spec.trace)),
+    confidence(kind, spec.trace, spec.status),
+    h('details', { class: 'sql' }, h('summary', { text: 'Show SQL' }), h('pre', { class: 'code', text: sql })));
+}
+
+function whyPanel(s, st, n, g) {
+  const left = h('div', {},
+    h('h3', { text: 'Why the answers differ' }),
+    h('p', { class: 'delta' }, h('b', { text: st.delta(n, g) })),
+    (() => { const ol = h('ol'); st.why.forEach(w => { const li = h('li'); li.innerHTML = w; ol.append(li); }); return ol; })());
+  const right = h('div', {}, extraPanel(st.extra));
+  return h('div', { class: 'why reveal' }, left, right);
+}
+
+/* ---------------- per-scenario evidence ---------------- */
+function extraPanel(kind) {
+  if (kind === 'bridge') return revenueBridge();
+  if (kind === 'active') return activeFacts();
+  if (kind === 'churn') return churnFacts();
+  if (kind === 'atlanta') return atlantaTable();
+  if (kind === 'margin') return marginFacts();
+  return null;
+}
+
+function revenueBridge() {
+  const v = sql => Object.values(q(sql)[0])[0] || 0;
+  const a = v("SELECT SUM(total_amount) FROM orders WHERE order_date >= '2026-07-01' AND order_date <= '2026-09-30'");
+  const b = v("SELECT SUM(total_amount) FROM orders WHERE order_date >= '2026-08-01' AND order_date <= '2026-10-31'");
+  const c = v("SELECT SUM(gross_amount - discount_amount) FROM orders WHERE order_date >= '2026-08-01' AND order_date <= '2026-10-31'");
+  const d = v("SELECT SUM(gross_amount - discount_amount) FROM orders WHERE order_status = 'COMPLETE' AND order_date >= '2026-08-01' AND order_date <= '2026-10-31'");
+  const e = v("SELECT SUM(o.gross_amount - o.discount_amount) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.order_status = 'COMPLETE' AND c.account_type <> 'TEST' AND o.order_date >= '2026-08-01' AND o.order_date <= '2026-10-31'");
+  const f = v(SCEN[0].governed_sql);
+  const steps = [
+    ['Naive: SUM(total_amount), Jul–Sep', 0, a, 'naive', 'What the raw-schema model reported.'],
+    ['Switch to fiscal Q3 (Aug–Oct)', a, b, 'step', 'Fiscal Q3 includes October, a strong month, and drops July.'],
+    ['Remove tax and shipping', b, c, 'step', 'Tax is a pass-through liability; shipping is not product revenue.'],
+    ['Remove cancelled, returned and TEST-status orders', c, d, 'step', 'Only COMPLETE orders are recognized.'],
+    ['Remove TEST accounts (Sep QA load test)', d, e, 'step', 'Test orders marked COMPLETE are only caught by account type.'],
+    ['Subtract partial refunds', e, f, 'step', 'Refunds are attributed to the original order’s period.'],
+    ['Governed: Net revenue, FY2026-Q3', 0, f, 'gov', 'The certified Finance definition.'],
+  ];
+  const max = Math.max(a, b, c) * 1.02;
+  const tip = $('#tip');
+  const rows = steps.map(([lab, x0, x1, cls, note]) => {
+    const lo = Math.min(x0, x1), hi = Math.max(x0, x1);
+    const total = cls !== 'step';
+    const val = total ? money(x1) : (x1 - x0 >= 0 ? '+' : '−') + money(Math.abs(x1 - x0)).slice(0);
+    const row = h('div', { class: 'brow' + (total ? ' total' : '') },
+      h('span', { class: 'lab', text: lab }),
+      h('div', { class: 'track' }, h('div', { class: 'bar ' + cls, style: `left:${(lo / max * 100).toFixed(2)}%;width:${Math.max(.4, (hi - lo) / max * 100).toFixed(2)}%` })),
+      h('span', { class: 'val', text: val }));
+    row.addEventListener('mousemove', ev => { tip.hidden = false; tip.textContent = `${lab}: ${val}. ${note}`; tip.style.left = Math.min(ev.clientX + 14, innerWidth - 300) + 'px'; tip.style.top = (ev.clientY + 14) + 'px'; });
+    row.addEventListener('mouseleave', () => { tip.hidden = true; });
+    return row;
+  });
+  return h('div', {},
+    h('div', { class: 'sect-label', text: 'Revenue bridge: naive answer to governed answer' }),
+    h('div', { class: 'bridge', role: 'img', 'aria-label': `Bridge from naive ${money(a)} to governed ${money(f)}` }, rows),
+    h('div', { class: 'legend' },
+      h('span', {}, h('i', { style: 'background:var(--naive)' }), 'Naive answer'),
+      h('span', {}, h('i', { style: 'background:var(--neutral-bar)' }), 'Correction'),
+      h('span', {}, h('i', { style: 'background:var(--gov)' }), 'Governed answer')));
+}
+
+function activeFacts() {
+  const v = sql => Object.values(q(sql)[0])[0] || 0;
+  const win = "o.order_status = 'COMPLETE' AND c.account_type = 'STANDARD' AND o.order_date >= '2026-09-02' AND o.order_date <= '2026-11-30'";
+  const flagged = v("SELECT COUNT(*) FROM customers WHERE account_status = 'active'");
+  const flaggedBought = v(`SELECT COUNT(DISTINCT o.customer_id) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.account_status = 'active' AND ${win}`);
+  const inactiveBought = v(`SELECT COUNT(DISTINCT o.customer_id) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.account_status = 'inactive' AND ${win}`);
+  const internal = v("SELECT COUNT(*) FROM customers WHERE account_status = 'active' AND account_type <> 'STANDARD'");
+  return h('div', { class: 'facts' },
+    h('div', { class: 'sect-label', text: 'What the CRM flag actually says' }),
+    fact(num(flagged), 'accounts are flagged “active” in the CRM'),
+    fact(num(flaggedBought), `of them bought anything in the last 90 days (${(100 * flaggedBought / flagged).toFixed(0)}%)`),
+    fact(num(inactiveBought), 'real, recent buyers are flagged “inactive”, so the naive count misses them'),
+    fact(num(internal), 'employee and QA test accounts are counted as customers'));
+}
+function fact(big, text) { return h('div', { class: 'fact' }, h('b', { text: big }), h('span', { text })); }
+
+function churnFacts() {
+  const g = q(SCEN[2].governed_sql)[0];
+  const churned = Math.round(g.customers_in_base * g.churn_rate_pct / 100);
+  const total = q('SELECT COUNT(*) AS n FROM customers')[0].n;
+  const never = q("SELECT COUNT(*) AS n FROM customers WHERE customer_id NOT IN (SELECT DISTINCT customer_id FROM orders)")[0].n;
+  return h('div', { class: 'facts' },
+    h('div', { class: 'sect-label', text: 'The cohort behind the governed number' }),
+    fact(num(g.customers_in_base), 'STANDARD customers bought between Dec 2024 and Nov 2025'),
+    fact(num(g.customers_in_base - churned), 'of them bought again between Dec 2025 and Nov 2026'),
+    fact(num(churned), `did not: a 12-month churn rate of ${g.churn_rate_pct.toFixed(1)}%`),
+    fact(num(total), `rows in the naive denominator, including ${num(never)} accounts that never placed an order in this data`));
+}
+
+function atlantaTable() {
+  const rows = q(`SELECT o.channel, o.store_id, d.fiscal_year,
+      SUM(o.gross_amount - o.discount_amount - COALESCE(r.refund_amount, 0)) AS net
+    FROM orders o JOIN customers c ON c.customer_id = o.customer_id
+    JOIN dim_date d ON d.date_key = o.order_date
+    LEFT JOIN stores s ON s.store_id = o.store_id
+    LEFT JOIN cities ci ON ci.city = c.home_city AND ci.state = c.home_state
+    LEFT JOIN order_returns r ON r.order_id = o.order_id
+    WHERE o.order_status = 'COMPLETE' AND c.account_type <> 'TEST' AND d.fiscal_quarter = 3 AND d.fiscal_year IN (2025, 2026)
+      AND ((o.channel = 'STORE' AND s.market_id = 'M01') OR (o.channel <> 'STORE' AND ci.market_id = 'M01'))
+    GROUP BY o.channel, o.store_id, d.fiscal_year`);
+  const stores = Object.fromEntries(DATA.tables.stores.rows.map(r => [r[0], { name: r[1], city: r[2] }]));
+  const agg = {};
+  for (const r of rows) {
+    const key = r.channel === 'STORE' ? r.store_id : r.channel;
+    agg[key] = agg[key] || { 2025: 0, 2026: 0 };
+    agg[key][r.fiscal_year] += r.net;
+  }
+  const order = ['S01', 'S02', 'S03', 'S04', 'S05', 'WEB', 'WHOLESALE'];
+  const label = k => k === 'WEB' ? 'Web (metro residents)' : k === 'WHOLESALE' ? 'Wholesale (metro accounts)' : stores[k].name;
+  const tbl = h('table', { class: 'res' },
+    h('tr', {}, h('th', { text: 'Source' }), h('th', { class: 'num', text: 'FY25-Q3' }), h('th', { class: 'num', text: 'FY26-Q3' }), h('th', { class: 'num', text: 'Change' })),
+    order.filter(k => agg[k]).map(k => {
+      const a = agg[k][2025], b = agg[k][2026];
+      const ch = a ? pct(100 * (b / a - 1)) : 'new store';
+      return h('tr', {},
+        h('td', {}, label(k), stores[k] && stores[k].city === 'Atlanta' ? h('span', { class: 'tag-city', text: 'City of Atlanta' }) : null),
+        h('td', { class: 'num', text: a ? money(a) : '–' }), h('td', { class: 'num', text: money(b) }), h('td', { class: 'num', text: ch }));
+    }));
+  return h('div', {},
+    h('div', { class: 'sect-label', text: 'Atlanta Metro net revenue by source' }),
+    h('div', { class: 'tbl-wrap' }, tbl),
+    h('p', { class: 'hint', text: 'The naive query only saw the two rows tagged “City of Atlanta”, using gross totals and calendar quarters.' }));
+}
+
+function marginFacts() {
+  const r = q("SELECT SUM(discount_amount) AS d, SUM(gross_amount) AS g FROM orders")[0];
+  return h('div', { class: 'facts' },
+    h('div', { class: 'sect-label', text: 'What the naive “margin” really measured' }),
+    fact((100 * r.d / r.g).toFixed(1) + '%', 'average discount rate across all orders, test data included'),
+    fact((100 - 100 * r.d / r.g).toFixed(1) + '%', 'is 1 − discount rate, which the naive model reported as “gross margin”'),
+    fact('0', 'cost columns in the warehouse; gross margin cannot be computed here'));
+}
+
+/* ---------------- tabs + keys ---------------- */
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  for (const v of ['scenarios', 'live', 'semantic', 'ontology', 'data']) $('#view-' + v).classList.toggle('off', v !== b.dataset.view);
+}));
+document.addEventListener('keydown', e => {
+  const t = e.target && e.target.nodeType === 1 ? e.target : null;
+  if ((t && t.closest('input, textarea')) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ' && t && t.closest('button, summary')) return;
+  if ($('#view-scenarios').classList.contains('off') || !SCEN.length) return;
+  if (/^[1-5]$/.test(e.key)) { show(+e.key - 1); }
+  else if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); const id = SCEN[current].id; if (!revealed[id]) reveal(); else if (current < SCEN.length - 1) show(current + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); const id = SCEN[current].id; if (revealed[id]) reveal(); else if (current > 0) show(current - 1); }
+});
+
+/* ---------------- live mode (asks Claude from the page) ---------------- */
+const EXAMPLES = ['What was average order value for Pro customers this fiscal year?', 'Which store had the highest sales last quarter?', 'How many customers do we have in Nashville?', 'What was revenue in Q3?', 'How profitable was wholesale last quarter?'];
+EXAMPLES.forEach(t => $('#chips').append(h('button', { type: 'button', text: t, onclick: () => { $('#ask-input').value = t; $('#ask-input').focus(); } })));
+
+const RULES_DIALECT = "SQL dialect: AlaSQL (SQLite-like). Dates are 'YYYY-MM-DD' text; compare them as strings. Do not use WITH/CTEs, date functions, or semicolons. One SELECT statement only.";
+function naivePrompt(question) {
+  return `You are a data analyst for a retail company. Today is 2026-11-30. Write ONE SQL query that answers the question using the database below.
+${RULES_DIALECT}
+
+DATABASE SCHEMA (with sample rows):
+${DDL}
+
+QUESTION: ${question}
+
+Reply with only JSON:
+{"interpretation": "<one sentence: what you computed>", "resolution": [{"term": "<word from the question>", "resolved_to": "<column, filter or period you used>"}], "sql": "<the query>", "answer_label": "<short label for the result>"}`;
+}
+function governedPrompt(question) {
+  return `You are the governed analytics agent for Peachtree Outfitters. Today is 2026-11-30.
+Answer ONLY through the semantic layer and ontology below.
+Rules:
+1. Map every business term in the question to a metric, dimension, period or ontology concept. Record each mapping in "resolution" with basis "certified" (a certified metric or definition), "rule" (an ontology rule or a time convention), or "assumption" (anything the layers did not settle).
+2. Apply each metric's filters and the global filters exactly. Never use deprecated columns or columns marked not for revenue.
+3. If the question needs anything listed under not_modeled, set status "unsupported", explain in "message", and give SQL for the closest governed metric if one helps.
+4. If a term is ambiguous and no rule settles it, set status "clarify", ask one short question in "message", and leave sql empty.
+5. ${RULES_DIALECT} order_returns has at most one row per order.
+
+SEMANTIC LAYER (YAML):
+${YAML}
+
+ONTOLOGY (Turtle):
+${TTL}
+
+PHYSICAL SCHEMA:
+${DDL}
+
+QUESTION: ${question}
+
+Reply with only JSON:
+{"status": "answer|clarify|unsupported", "resolution": [{"term": "", "resolved_to": "", "basis": "certified|rule|assumption"}], "interpretation": "<one sentence>", "sql": "<query or empty>", "message": "<for clarify/unsupported, else empty>", "answer_label": "<short label>"}`;
+}
+
+function safeSelect(sql) {
+  let s = String(sql || '').trim().replace(/;+\s*$/, '');
+  if (!/^select\b/i.test(s)) throw new Error('Only a single SELECT statement is allowed.');
+  if (/[`@$;{}]|->|\b(into|require|attach|source|create|drop|insert|update|delete|alter|declare|use|load|save)\b/i.test(s.replace(/'[^']*'/g, "''")))
+    throw new Error('The query uses a statement or operator this demo does not run.');
+  return s;
+}
+
+let liveCtl = null;
+let sampleFn = null;
+(async () => {
+  try { sampleFn = await window.claude?.use?.('sample'); } catch (e) { sampleFn = null; }
+  if (!sampleFn) {
+    $('#live-out').replaceChildren(h('div', { class: 'notice', text: 'Live mode asks Claude from this page, so it needs the page open on claude.ai while signed in. The Scenarios tab works anywhere.' }));
+    $('#ask-btn').disabled = true;
+  }
+})();
+
+$('#ask-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const question = $('#ask-input').value.trim();
+  if (!question || !sampleFn || !DATA) return;
+  liveCtl?.abort();
+  const ctl = liveCtl = new AbortController();
+  const opts = { signal: ctl.signal, modelTier: $('#fast').checked ? 'quick' : 'default' };
+  $('#ask-btn').disabled = true; $('#stop-btn').hidden = false;
+  const nCard = liveShell('naive'), gCard = liveShell('gov');
+  $('#live-out').replaceChildren(h('div', { class: 'question', text: question }), h('div', { class: 'duel' }, nCard.el, gCard.el));
+  const run = async (kind, prompt, shell) => {
+    try {
+      const t0 = performance.now();
+      const res = await sampleFn.json(prompt, opts);
+      fillLive(kind, shell, res, ((performance.now() - t0) / 1000).toFixed(1));
+    } catch (err) {
+      if (err && err.code === 'cancelled') { shell.status.textContent = 'Stopped.'; return; }
+      const copy = { not_granted: 'Claude access was not allowed for this page.', rate_limited: 'Too many requests right now. Wait a moment, then ask again.', invalid_json: 'The model replied in an unexpected format. Ask again.', session_expired: 'Sign in to claude.ai again, then ask.' }[err && err.code];
+      shell.status.className = 'err';
+      shell.status.textContent = copy || 'The request failed. Ask again in a moment.';
+    }
+  };
+  await Promise.allSettled([run('naive', naivePrompt(question), nCard), run('gov', governedPrompt(question), gCard)]);
+  if (liveCtl === ctl) { $('#ask-btn').disabled = false; $('#stop-btn').hidden = true; }
+});
+$('#stop-btn').addEventListener('click', () => { liveCtl?.abort(); $('#ask-btn').disabled = false; $('#stop-btn').hidden = true; });
+
+function liveShell(kind) {
+  const status = h('div', { class: 'status', text: 'Thinking…' });
+  const body = h('div', { class: 'facts' });
+  const el = h('div', { class: 'card ' + kind },
+    h('div', { class: 'card-head' },
+      h('div', {}, h('h2', { text: kind === 'naive' ? 'LLM + raw schema' : 'LLM + semantic layer + ontology' })),
+      h('span', { class: 'pill', text: kind === 'naive' ? 'Unverified' : 'Governed' })),
+    status, body);
+  return { el, status, body };
+}
+
+function fillLive(kind, shell, res, secs) {
+  res = res && typeof res === 'object' ? res : {};
+  const status = kind === 'naive' ? 'answer' : String(res.status || 'answer');
+  const trace = (Array.isArray(res.resolution) ? res.resolution : []).slice(0, 8).map(r =>
+    [String(r.term || ''), String(r.resolved_to || ''), kind === 'naive' ? 'guess' : (['certified', 'rule', 'assumption'].includes(r.basis) ? r.basis : 'assumption')]);
+  shell.status.textContent = `Answered in ${secs}s`;
+  const parts = [];
+  let rows = null, sqlErr = null;
+  if (res.sql) { try { rows = q(safeSelect(res.sql)); } catch (e) { sqlErr = e.message || String(e); } }
+  if (status !== 'answer' && res.message) parts.push(h('div', { class: 'answer small', text: String(res.message) }));
+  if (rows && rows.length === 1 && Object.keys(rows[0]).length === 1) {
+    const v = Object.values(rows[0])[0];
+    parts.push(h('div', {}, h('div', { class: 'answer', text: typeof v === 'number' ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(v) }), h('div', { class: 'caption', text: String(res.answer_label || res.interpretation || '') })));
+  } else if (rows) {
+    parts.push(h('div', { class: 'caption', text: String(res.answer_label || res.interpretation || '') }), resultTable(rows));
+  }
+  if (sqlErr) parts.push(h('p', { class: 'err', text: 'The SQL did not run: ' + sqlErr }));
+  if (res.interpretation) parts.push(h('p', { class: 'hint', text: String(res.interpretation) }));
+  if (trace.length) parts.push(h('div', {}, h('div', { class: 'sect-label', text: 'How it read the question' }), traceList(trace)));
+  parts.push(confidence(kind, trace.length ? trace : [['', '', 'guess']], status === 'answer' ? null : status));
+  if (res.sql) parts.push(h('details', { class: 'sql' }, h('summary', { text: 'Show SQL' }), h('pre', { class: 'code', text: String(res.sql) })));
+  shell.body.replaceChildren(...parts);
+}
+
+boot();
+})();
+</script>

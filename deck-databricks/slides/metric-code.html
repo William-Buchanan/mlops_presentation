@@ -1,0 +1,28 @@
+<section id="metric-code">
+<div class="head">
+<p class="eyebrow">Layer 1 · What a governed metric looks like</p>
+<h2>The agent picks a measure. The view writes the rules.</h2>
+</div>
+<div style="display:grid; grid-template-columns:1040px 1fr; gap:48px; align-items:start">
+<p class="code"><span class="c">CREATE VIEW peachtree.orders_metrics</span><br><span class="c">WITH METRICS LANGUAGE YAML AS $$</span><br>source: peachtree.fct_orders<br>filter: account_type &lt;&gt; 'TEST'<br>measures:<br>&#160;&#160;- name: <span class="k2">net_revenue</span><br>&#160;&#160;&#160;&#160;expr: SUM(net_amount) FILTER<br>&#160;&#160;&#160;&#160;&#160;&#160;(WHERE order_status = 'COMPLETE')<br>&#160;&#160;&#160;&#160;synonyms: [revenue, sales, top line]<br>&#160;&#160;&#160;&#160;comment: "Certified. Owner: Finance."<br><span class="c">$$</span><br><br>SELECT <span class="k2">MEASURE(net_revenue)</span><br>FROM peachtree.orders_metrics<br>WHERE fiscal_period = 'FY2026-Q3'</p>
+<div class="lines">
+<div class="line"><p class="n">1</p><p>Synonyms route the words people actually use</p></div>
+<div class="line"><p class="n">2</p><p>An owner, in the comment and in a tag</p></div>
+<div class="line"><p class="n">3</p><p>Filters the agent can’t forget</p></div>
+<div class="line"><p class="n">4</p><p>Generation becomes selection from a short list</p></div>
+</div>
+</div>
+<aside>TARGET 8:30–9:30
+
+Here’s the actual metric view from the demo, trimmed to one measure.
+
+The source is a view of orders with refunds already joined. The filter at the top drops test accounts, for every measure in the view.
+
+Net revenue: the sum of net amount, completed orders only. Net amount is gross minus discounts minus refunds, so tax and shipping never get in. Synonyms, so “sales” and “top line” land here. And a comment that says it’s certified and who owns it; Genie reads that comment.
+
+At the bottom is how you query it: MEASURE of net revenue, filtered to fiscal Q3.
+
+Notice what the agent no longer has to do. It doesn’t pick a column, and it doesn’t have to remember filters. It picks a measure from a short list of certified options, and the view supplies the rest.
+
+We’ve turned an open-ended generation problem into a much smaller selection problem. Models are far more reliable at picking from a short, well-described list than at inventing business logic from column names.</aside>
+</section>

@@ -1,0 +1,30 @@
+<section id="confidence">
+<div class="head">
+<p class="eyebrow">A side effect worth having</p>
+<h2>Confidence you can read in the answer</h2>
+</div>
+<table>
+<tr><th style="width:36%">Each term resolves to</th><th style="width:40%">Where you see it in Genie</th><th style="width:24%">Counts as</th></tr>
+<tr><td>A certified measure</td><td>MEASURE(net_revenue) in Show code</td><td>Resolved</td></tr>
+<tr><td>A glossary rule</td><td>“Atlanta = Atlanta Metro market”</td><td>Resolved</td></tr>
+<tr><td>An assumption</td><td>An “Assumption:” line in the answer</td><td>A guess</td></tr>
+</table>
+<div class="cards3">
+<div class="card"><p class="k">0 guesses</p><h3>High: answer</h3></div>
+<div class="card"><p class="k">1 guess</p><h3>Medium: answer and show the assumption</h3></div>
+<div class="card warn"><p class="k">2 or more</p><h3>Low: ask before answering</h3></div>
+</div>
+<aside>TARGET 15:30–16:45
+
+This gives us something we rarely have with LLMs: a confidence signal that isn’t a feeling.
+
+Every term in the question resolves one of three ways: to a certified measure, to a glossary rule, or to an assumption, meaning the agent had to guess.
+
+On Databricks you can see each of these. Certified measures show up as MEASURE() calls in Show code. The instructions tell Genie to state any rule it applied, like “Atlanta means the Atlanta Metro market”, and to write “Assumption:” before anything it guessed.
+
+Count the guesses. Zero: high confidence, answer. One: medium, answer, and show the assumption. Two or more: low, ask before answering.
+
+The raw agent can’t do this. Every term is an unrecorded assumption, so it presents a guess with the same confidence as a fact.
+
+[If asked: Genie doesn’t produce a numeric confidence score, and this isn’t a calibrated probability. It’s an auditable count you can read off the answer and the SQL. It tells you where the answer depends on a guess, which is what a reviewer actually needs.]</aside>
+</section>

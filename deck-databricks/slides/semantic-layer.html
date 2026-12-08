@@ -1,0 +1,28 @@
+<section id="semantic-layer">
+<div class="head">
+<p class="eyebrow">Layer 1 · The semantic layer on Databricks</p>
+<h2>Metric views: business definitions in Unity Catalog</h2>
+</div>
+<div class="cards4">
+<div class="card rise" style="--i:1"><p class="k">Metrics</p><h3>One definition, one owner</h3><p class="body">Net revenue is a measure in a metric view. Finance owns it.</p></div>
+<div class="card rise" style="--i:2"><p class="k">Filters</p><h3>Rules that travel</h3><p class="body">The test-account exclusion is in the view. Every query inherits it.</p></div>
+<div class="card rise" style="--i:3"><p class="k">Time</p><h3>Calendar conventions</h3><p class="body">The quarter field is fiscal. “Last quarter” is FY2026-Q3.</p></div>
+<div class="card warn rise" style="--i:4"><p class="k">Limits</p><h3>What’s not modeled</h3><p class="body">A governed table of what can’t be answered, and who owns it.</p></div>
+</div>
+<p class="small">Governed like any table: permissions, lineage, tags. Queried with MEASURE() from SQL, dashboards and Genie.</p>
+<aside>TARGET 7:30–8:30
+
+The first layer is the semantic layer: business definitions as code, defined once and reused everywhere. On Databricks, that’s a metric view: a YAML definition that lives in Unity Catalog next to your tables.
+
+Four things matter most when the consumer is an AI.
+
+Metrics with owners. Net revenue is a measure in a metric view, and Finance owns it.
+
+Filters that travel with the metric. The test-account exclusion is written into the view, so every query gets it, whether the person, or the agent, remembers it or not.
+
+Time conventions. The quarter field is the fiscal quarter, and its comment says what “last quarter” means.
+
+And the one that gets overlooked: an explicit list of what’s not modeled. In our workspace that’s a small governed table plus a function the agent can call. It’s what lets an agent say “I can’t answer that” instead of improvising.
+
+It’s a Unity Catalog object, so SQL, dashboards and Genie all read the same definition.</aside>
+</section>

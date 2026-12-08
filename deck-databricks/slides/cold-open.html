@@ -1,0 +1,34 @@
+<section id="cold-open">
+<div class="head">
+<p class="eyebrow">One question, two answers</p>
+<h2>“What was our revenue last quarter?”</h2>
+</div>
+<div class="duel">
+<div class="side naive rise" style="--i:1">
+<p class="tag naive">Genie + raw tables</p>
+<p class="big">$1,137,529.82</p>
+<p class="small">SUM(total_amount), July – September</p>
+</div>
+<div class="side gov rise" style="--i:3">
+<p class="tag gov">Genie + metric views + ontology</p>
+<p class="big">$841,441</p>
+<p class="small">Net revenue, fiscal Q3 (August – October)</p>
+</div>
+</div>
+<p class="lede">Same question. Same warehouse. Both queries ran without an error. The gap is $296,089, or 35%.</p>
+<aside>TARGET 0:45–2:15
+
+Let’s start with the most common question any analytics team gets: what was our revenue last quarter?
+
+Here it is answered two ways, against the same warehouse for a fictional Atlanta outdoor retailer called Peachtree Outfitters.
+
+On the left, a Databricks Genie agent that can only see the raw tables: table names, column names, sample values. It said one million, one hundred thirty-seven thousand.
+
+On the right, a Genie agent pointed at metric views and an ontology in Unity Catalog. It said eight hundred forty-one thousand.
+
+[REHEARSAL CHECK: the left number is the representative raw-schema SQL. If the raw Genie agent gave a different wrong number in rehearsal, put its number on this slide and say it.]
+
+That’s a two-hundred-ninety-six-thousand-dollar gap, thirty-five percent.
+
+And here is the part I want you to sit with: both queries ran. No errors, no invented tables. If you put the left-hand SQL in front of most reviewers, they’d approve it. It sums a column called total_amount for July through September. Totally reasonable. It’s also wrong in four separate ways, and you would never know that from looking at the number.</aside>
+</section>

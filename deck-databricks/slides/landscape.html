@@ -1,0 +1,68 @@
+<section id="landscape">
+<div class="head">
+<p class="eyebrow">The landscape · December 2026</p>
+<h2>Who’s building the meaning layer</h2>
+</div>
+<div class="mkt">
+<div></div>
+<p class="ch">Data platforms</p>
+<p class="ch">BI and analytics</p>
+<p class="ch">Standalone semantic layers</p>
+<p class="ch">Ontology and knowledge graphs</p>
+
+<p class="rh">Largest players</p>
+<div class="cell big">
+<div><p class="nm">Snowflake</p><p class="pr">Semantic Views</p></div>
+<div><p class="nm">Databricks</p><p class="pr">Metric Views, Genie Ontology</p></div>
+<div><p class="nm">Microsoft</p><p class="pr">Fabric IQ, Power BI</p></div>
+</div>
+<div class="cell big">
+<div><p class="nm">Google</p><p class="pr">Looker (LookML)</p></div>
+<div><p class="nm">Salesforce</p><p class="pr">Tableau Semantics</p></div>
+</div>
+<div class="cell big">
+<div><p class="nm">Fivetran + dbt Labs</p><p class="pr">dbt Semantic Layer</p></div>
+</div>
+<div class="cell big">
+<div><p class="nm">Palantir</p><p class="pr">Ontology, AIP</p></div>
+<div><p class="nm">ServiceNow</p><p class="pr">data.world graph</p></div>
+</div>
+
+<p class="rh">Specialists</p>
+<div class="cell">
+<p class="sm">Dremio</p>
+</div>
+<div class="cell">
+<p class="sm">ThoughtSpot</p>
+<p class="sm">Omni</p>
+<p class="sm">Holistics</p>
+</div>
+<div class="cell">
+<p class="sm">Cube</p>
+<p class="sm">AtScale</p>
+<p class="sm">Kyvos</p>
+<p class="sm">Honeydew (to Workday)</p>
+</div>
+<div class="cell">
+<p class="sm">Timbr.ai</p>
+<p class="sm">Stardog</p>
+<p class="sm">RelationalAI</p>
+</div>
+</div>
+<p class="small">Standard to watch: Open Semantic Interchange (OSI), from Snowflake, Salesforce and dbt Labs</p>
+<aside>TARGET 13:00–14:15
+
+Quick tour of who’s building this, because you don’t have to build it from scratch.
+
+The biggest change in the last year: the data platforms want to own the meaning layer. Snowflake has Semantic Views behind Cortex Analyst. Databricks has Metric Views behind Genie, and in November it made Genie Ontology generally available: domains and Pages for business definitions, on top of the metric views. Microsoft has Power BI semantic models and, newer and still in preview, Fabric IQ, which is explicitly an ontology for its agents. Google has Looker’s LookML, and Salesforce has Tableau Semantics.
+
+If you don’t want your definitions locked to one platform, there are standalone semantic layers. dbt’s Semantic Layer, now part of Fivetran after their merger closed this year, plus Cube, AtScale and Kyvos. Honeydew is one to note: Workday announced it’s acquiring them in November.
+
+On the ontology side, Palantir has built its whole platform around an ontology for years, and ServiceNow bought data.world for its knowledge graph. Smaller players like Timbr, Stardog and RelationalAI do ontologies and knowledge graphs over the warehouse you already have.
+
+One thing to watch: the Open Semantic Interchange, a spec started by Snowflake, Salesforce and dbt Labs so definitions can move between tools. If it sticks, the lock-in question gets a lot easier.
+
+[If asked “which one?”: start with whatever your stack already has. The pattern matters more than the product.]
+
+Sources (checked December 2026): Fivetran press release on the dbt Labs merger closing, Workday newsroom (Honeydew, Nov 18 2026), ServiceNow press room (data.world), Microsoft Learn (Fabric IQ), Databricks blog (Genie Ontology GA, Nov 11 2026), Snowflake blog (OSI), Palantir Foundry docs.</aside>
+</section>

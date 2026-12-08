@@ -1,0 +1,28 @@
+<section id="confidence">
+<div class="head">
+<p class="eyebrow">A side effect worth having</p>
+<h2>Confidence is counted, not guessed</h2>
+</div>
+<table>
+<tr><th style="width:36%">Each term resolves to</th><th style="width:40%">Example</th><th style="width:24%">Counts as</th></tr>
+<tr><td>A certified definition</td><td>revenue → Net Revenue</td><td>Resolved</td></tr>
+<tr><td>An ontology rule</td><td>Atlanta → Atlanta Metro</td><td>Resolved</td></tr>
+<tr><td>An assumption</td><td>“recently” → last 30 days</td><td>A guess</td></tr>
+</table>
+<div class="cards3">
+<div class="card"><p class="k">0 guesses</p><h3>High: answer</h3></div>
+<div class="card"><p class="k">1 guess</p><h3>Medium: answer and show the assumption</h3></div>
+<div class="card warn"><p class="k">2 or more</p><h3>Low: ask before answering</h3></div>
+</div>
+<aside>TARGET 15:30–16:45
+
+This gives us something we rarely have with LLMs: a confidence signal that isn’t a feeling.
+
+Every term in the question resolves one of three ways: to a certified definition, to an ontology rule, or to an assumption, meaning the model had to guess.
+
+Count the guesses. Zero: high confidence, answer. One: medium, answer, and show the assumption to the user. Two or more: low, ask before answering.
+
+The naive approach can’t do this. Every term is an unrecorded assumption, so it presents a guess with the same confidence as a fact. In the demo you’ll see this score on both sides.
+
+[If asked: this isn’t a calibrated probability. It’s an auditable count. It tells you where the answer depends on a guess, which is what a reviewer actually needs.]</aside>
+</section>

@@ -1,0 +1,65 @@
+@prefix pt:   <https://example.org/peachtree#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# ---------- Classes: the things the business talks about ----------
+pt:Customer      a owl:Class .
+pt:Order         a owl:Class .
+pt:Store         a owl:Class .
+pt:City          a owl:Class .
+pt:Market        a owl:Class ; rdfs:comment "Commercial territory used for P&L reporting." .
+pt:FiscalPeriod  a owl:Class .
+pt:Metric        a owl:Class .
+pt:InternalAccount rdfs:subClassOf pt:Customer ; rdfs:comment "EMPLOYEE or TEST accounts." .
+
+# ---------- Relationships ----------
+pt:placedBy      rdfs:domain pt:Order ; rdfs:range pt:Customer .
+pt:fulfilledAt   rdfs:domain pt:Order ; rdfs:range pt:Store .
+pt:residesIn     rdfs:domain pt:Customer ; rdfs:range pt:City .
+pt:locatedIn     rdfs:domain pt:Store ; rdfs:range pt:City .
+pt:partOfMarket  rdfs:domain pt:City ; rdfs:range pt:Market .
+pt:attributedTo  rdfs:domain pt:Order ; rdfs:range pt:Market ;
+    rdfs:comment """Attribution rule: STORE orders -> the store's market.
+                    WEB and WHOLESALE orders -> the customer's home market.""" .
+
+# ---------- Instances: markets and their member cities ----------
+pt:AtlantaMetro a pt:Market ; pt:marketId "M01" ;
+    skos:prefLabel "Atlanta Metro" ;
+    skos:altLabel "Atlanta", "ATL", "metro Atlanta", "the Atlanta market" ;
+    pt:hasCity pt:City_Atlanta, pt:City_Decatur, pt:City_Marietta, pt:City_Smyrna,
+               pt:City_Alpharetta, pt:City_Roswell, pt:City_SandySprings .
+
+pt:City_Atlanta a pt:City ; skos:prefLabel "Atlanta, GA" ;
+    skos:altLabel "city of Atlanta", "City of Atlanta", "ITP Atlanta" ;
+    pt:partOfMarket pt:AtlantaMetro .
+
+# ---------- Disambiguation rules ----------
+pt:rule_atlanta a pt:DisambiguationRule ;
+    pt:term "Atlanta" ;
+    pt:defaultSense pt:AtlantaMetro ;
+    pt:when "the question is about company performance (revenue, growth, customers)" ;
+    pt:otherwiseSense pt:City_Atlanta ;
+    pt:otherwiseWhen "the user says 'city of Atlanta' or asks about a specific address/store" .
+
+pt:rule_quarter a pt:DisambiguationRule ;
+    pt:term "quarter" ; pt:defaultSense pt:FiscalQuarter ;
+    rdfs:comment "Fiscal year starts Feb 1. 'Last quarter' as of 2026-11-30 = FY2026-Q3 (Aug 1 - Oct 31 2026)." .
+
+pt:rule_customer a pt:DisambiguationRule ;
+    pt:term "customer" ;
+    rdfs:comment "A customer means a STANDARD account. InternalAccount instances are never customers." .
+
+# ---------- Concepts mapped to governed metrics ----------
+pt:Revenue   a skos:Concept ; skos:prefLabel "Revenue" ;
+    skos:altLabel "sales", "net sales", "top line" ;
+    pt:measuredBy pt:metric_net_revenue .
+pt:Churn     a skos:Concept ; skos:prefLabel "Churn" ;
+    skos:altLabel "attrition", "customer loss" ;
+    pt:measuredBy pt:metric_customer_churn_rate_12m ;
+    skos:related pt:Cancellation ;
+    rdfs:comment "Churn is about customers leaving, not orders being cancelled." .
+pt:Margin    a skos:Concept ; skos:prefLabel "Gross Margin" ;
+    skos:altLabel "margin", "profit", "GM" ;
+    pt:measuredBy pt:NOT_MODELED ;
+    rdfs:comment "Requires COGS, which is not available. Route to Finance FP&A." .

@@ -1,0 +1,25 @@
+<section id="two-layers">
+<div class="head">
+<p class="eyebrow">Two layers, two jobs</p>
+<h2>You want both. They catch different mistakes.</h2>
+</div>
+<table>
+<tr><th style="width:22%"></th><th style="width:39%">Ontology</th><th style="width:39%">Semantic layer</th></tr>
+<tr><td>Answers</td><td>What did they mean?</td><td>How do we compute it?</td></tr>
+<tr><td>Holds</td><td>Entities, relationships, synonyms, rules</td><td>Metrics, dimensions, filters, time conventions</td></tr>
+<tr><td>Prevents</td><td>Entity and synonym mistakes</td><td>Metric, filter and period mistakes</td></tr>
+<tr><td>Owned by</td><td>Data governance and domain experts</td><td>The team accountable for each number</td></tr>
+<tr><td>In the demo</td><td>ontology.ttl</td><td>semantic_layer.yml</td></tr>
+</table>
+<aside>TARGET 12:00–13:00
+
+So: two layers, two jobs.
+
+The ontology answers “what did the person mean?” The semantic layer answers “how do we compute it?”
+
+The ontology prevents entity and synonym mistakes, like Atlanta-the-city versus Atlanta-the-market. The semantic layer prevents metric, filter and period mistakes, like summing total_amount over the calendar quarter.
+
+They usually have different owners, too. The ontology tends to sit with data governance or domain experts. Metrics sit with whoever is accountable for the number: Finance for revenue, RevOps for churn.
+
+You can ship either one alone, but the failure modes they cover barely overlap, so you want both.</aside>
+</section>

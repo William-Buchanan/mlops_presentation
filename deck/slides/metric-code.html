@@ -1,0 +1,24 @@
+<section id="metric-code">
+<div class="head">
+<p class="eyebrow">Layer 1 · What a governed metric looks like</p>
+<h2>The model picks a metric. The layer writes the rules.</h2>
+</div>
+<div style="display:grid; grid-template-columns:1000px 1fr; gap:48px; align-items:start">
+<p class="code">- name: <span class="k2">net_revenue</span><br>&#160;&#160;synonyms: [revenue, sales, net sales, top line]<br>&#160;&#160;certified: true<br>&#160;&#160;owner: Finance (Controller)<br>&#160;&#160;expr: SUM(gross_amount - discount_amount<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;- refund_amount)<br>&#160;&#160;filters:<br>&#160;&#160;&#160;&#160;- order_status = 'COMPLETE'<br>&#160;&#160;&#160;&#160;- account_type &lt;&gt; 'TEST'<br>&#160;&#160;excludes: [tax_amount, shipping_amount]<br>&#160;&#160;time: fiscal calendar (dim_date)</p>
+<div class="lines">
+<div class="line"><p class="n">1</p><p>Synonyms route the words people actually use</p></div>
+<div class="line"><p class="n">2</p><p>An owner who answers for the number</p></div>
+<div class="line"><p class="n">3</p><p>Filters the model can’t forget</p></div>
+<div class="line"><p class="n">4</p><p>Generation becomes selection from a short list</p></div>
+</div>
+</div>
+<aside>TARGET 8:30–9:30
+
+Here’s what that looks like for net revenue in the demo.
+
+Synonyms, so “sales” and “top line” land here. Certified, with an owner. The expression: gross minus discounts minus refunds. The filters: completed orders only, no test accounts. And an explicit note that tax and shipping are excluded.
+
+Notice what the AI no longer has to do. It doesn’t pick a column, and it doesn’t have to remember filters. It picks a metric from a short list of certified options, and the layer supplies the rest.
+
+We’ve turned an open-ended generation problem into a much smaller selection problem. Models are far more reliable at picking from a short, well-described list than at inventing business logic from column names.</aside>
+</section>

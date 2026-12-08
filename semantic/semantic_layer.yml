@@ -1,0 +1,127 @@
+# Peachtree Outfitters — governed semantic layer (MetricFlow-style)
+# Owner: Data Platform · Reviewed by: Finance, RevOps · Version 3.2.0
+# Anything not defined here is NOT a governed answer.
+
+conventions:
+  as_of_date: "2026-11-30"          # demo "today"
+  fiscal_calendar:
+    table: dim_date
+    fiscal_year_start: "02-01"      # FY2026 = 2026-02-01 .. 2027-01-31
+    naming: "FY{start_year}-Q{n}"
+    quarters: {Q1: Feb-Apr, Q2: May-Jul, Q3: Aug-Oct, Q4: Nov-Jan}
+  time_defaults:
+    quarter: fiscal                 # "quarter" always means fiscal quarter
+    last_quarter: most recently COMPLETED fiscal quarter before as_of_date  # FY2026-Q3
+    same_quarter_last_year: same fiscal quarter, fiscal_year - 1
+  money: USD, rounded to cents
+  sql_dialect: AlaSQL / SQLite-compatible; dates are 'YYYY-MM-DD' strings
+
+semantic_models:
+  - name: orders
+    table: orders
+    primary_entity: order (order_id)
+    foreign_entities: [customer (customer_id), store (store_id)]
+    dimensions:
+      - {name: order_date, type: time, join: dim_date.date_key}
+      - {name: channel, values: [WEB, STORE, WHOLESALE]}
+      - {name: order_status, values: [COMPLETE, CANCELLED, RETURNED, TEST]}
+    measures:
+      - {name: gross_sales, expr: gross_amount, agg: sum}
+      - {name: discounts, expr: discount_amount, agg: sum}
+    columns_not_for_revenue:
+      - total_amount   # what the customer paid: includes tax_amount + shipping_amount
+      - tax_amount     # pass-through liability, not revenue
+      - shipping_amount
+
+  - name: order_returns
+    table: order_returns
+    foreign_entities: [order (order_id)]   # at most one return row per order
+    measures:
+      - {name: refunds, expr: refund_amount, agg: sum}
+
+  - name: customers
+    table: customers
+    primary_entity: customer (customer_id)
+    dimensions:
+      - {name: segment, values: [Consumer, Pro, Wholesale]}
+      - {name: account_type, values: [STANDARD, EMPLOYEE, TEST]}
+      - {name: home_city}
+      - {name: home_market, expr: "cities.market_id via (home_city, home_state)"}
+    deprecated_columns:
+      account_status: >
+        Stale CRM flag set at onboarding and never maintained. Do NOT use for
+        activity, churn, or any customer count. Use metric active_customers.
+
+  - name: stores
+    table: stores
+    primary_entity: store (store_id)
+    dimensions: [store_name, city, state, market_id, opened_date]
+
+global_filters:
+  exclude_test_accounts: "customers.account_type <> 'TEST'"        # all metrics
+  exclude_internal_accounts: "customers.account_type = 'STANDARD'" # customer metrics
+  recognized_orders: "orders.order_status = 'COMPLETE'"
+
+metrics:
+  - name: net_revenue
+    label: Net Revenue
+    synonyms: [revenue, sales, net sales, top line]
+    certified: true
+    owner: Finance (Controller)
+    definition: >
+      Gross sales minus discounts minus refunds, on COMPLETE orders, excluding
+      TEST accounts. Excludes tax and shipping. Refunds are attributed to the
+      original order's period.
+    expr: "SUM(gross_amount - discount_amount - COALESCE(order_returns.refund_amount, 0))"
+    filters: [recognized_orders, exclude_test_accounts]
+
+  - name: gross_sales
+    label: Gross Sales (pre-discount)
+    synonyms: [bookings, gross bookings]
+    certified: true
+    owner: Finance
+    expr: "SUM(gross_amount)"
+    filters: [recognized_orders, exclude_test_accounts]
+
+  - name: active_customers
+    label: Active Customers
+    synonyms: [customers, active users, active accounts]
+    certified: true
+    owner: RevOps
+    definition: >
+      Distinct STANDARD customers with at least one COMPLETE order in the
+      trailing 90 days ending on as_of_date (2026-09-02 .. 2026-11-30).
+    expr: "COUNT(DISTINCT customer_id)"
+    filters: [recognized_orders, exclude_internal_accounts]
+
+  - name: customer_churn_rate_12m
+    label: Customer Churn Rate (12-month)
+    synonyms: [churn, churn rate, attrition, customer attrition]
+    certified: true
+    owner: RevOps
+    definition: >
+      Of STANDARD customers with a COMPLETE order in the prior 12 months
+      (2024-12-01 .. 2025-11-30), the percent with NO COMPLETE order in the
+      most recent 12 months (2025-12-01 .. 2026-11-30).
+    not_to_be_confused_with: [order cancellation rate, customers.account_status]
+
+  - name: order_cancellation_rate
+    label: Order Cancellation Rate
+    certified: true
+    owner: Operations
+    expr: "COUNT(CASE WHEN order_status='CANCELLED' THEN 1 END) * 100.0 / COUNT(*)"
+    filters: [exclude_test_accounts]
+
+  - name: average_order_value
+    label: Average Order Value
+    synonyms: [AOV, basket size]
+    certified: true
+    owner: Finance
+    definition: net_revenue / count of COMPLETE orders
+
+not_modeled:
+  - topic: gross margin / COGS / profit
+    reason: Product cost lives in the ERP and is not loaded to the warehouse.
+    route_to: Finance FP&A
+  - topic: inventory, foot traffic, marketing spend
+    reason: Not in this domain.

@@ -1,0 +1,32 @@
+<section id="failure-modes">
+<div class="head">
+<p class="eyebrow">Six ways it happens</p>
+<h2>Every one of these is in the demo data</h2>
+</div>
+<table>
+<tr><th style="width:26%">Failure</th><th style="width:34%">What the model saw</th><th style="width:40%">What the business meant</th></tr>
+<tr><td>Metric ambiguity</td><td>total_amount</td><td>Gross − discounts − refunds</td></tr>
+<tr><td>Time ambiguity</td><td>Calendar Q3 (Jul–Sep)</td><td>Fiscal Q3 (Aug–Oct); FY starts Feb 1</td></tr>
+<tr><td>Entity ambiguity</td><td>city = 'Atlanta'</td><td>The Atlanta Metro market</td></tr>
+<tr><td>Hidden filters</td><td>Every row in orders</td><td>No test accounts, no cancellations</td></tr>
+<tr><td>Stale fields</td><td>account_status = 'active'</td><td>Bought in the last 90 days</td></tr>
+<tr><td>Unanswerable</td><td>(gross − discount) ÷ gross</td><td>Margin needs cost data we don’t have</td></tr>
+</table>
+<aside>TARGET 4:15–5:45
+
+In practice I see six ways this happens.
+
+Metric ambiguity: “revenue” gets mapped to a column called total_amount, which includes tax and shipping.
+
+Time ambiguity: “last quarter” means calendar Q3 to the model, but this company’s fiscal year starts February 1st.
+
+Entity ambiguity: “Atlanta” could mean the city limits or the metro market. In our data those give opposite answers, as you’ll see.
+
+Hidden filters: test accounts, cancelled orders, and a QA load test that wrote real-looking orders into production.
+
+Stale fields: a CRM flag called account_status that nobody has maintained in years.
+
+And unanswerable questions: someone asks for margin, there is no cost data, and the model computes something anyway.
+
+Every one of these is planted in the demo dataset, and every one of them exists in real warehouses. [Optional: “Raise your hand if you’ve seen at least three of these in your own warehouse.”]</aside>
+</section>

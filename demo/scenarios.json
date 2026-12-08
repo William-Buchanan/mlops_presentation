@@ -1,0 +1,32 @@
+[
+  {
+    "id": "revenue",
+    "question": "What was our revenue last quarter?",
+    "naive_sql": "SELECT ROUND(SUM(total_amount), 2) AS revenue\nFROM orders\nWHERE order_date >= '2026-07-01'\n  AND order_date <= '2026-09-30'",
+    "governed_sql": "SELECT ROUND(SUM(o.gross_amount - o.discount_amount\n                 - COALESCE(r.refund_amount, 0)), 2) AS net_revenue\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN dim_date d  ON d.date_key = o.order_date\nLEFT JOIN order_returns r ON r.order_id = o.order_id\nWHERE o.order_status = 'COMPLETE'\n  AND c.account_type <> 'TEST'\n  AND d.fiscal_year = 2026\n  AND d.fiscal_quarter = 3"
+  },
+  {
+    "id": "active",
+    "question": "How many active customers do we have?",
+    "naive_sql": "SELECT COUNT(*) AS active_customers\nFROM customers\nWHERE account_status = 'active'",
+    "governed_sql": "SELECT COUNT(DISTINCT o.customer_id) AS active_customers\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.order_status = 'COMPLETE'\n  AND c.account_type = 'STANDARD'\n  AND o.order_date >= '2026-09-02'\n  AND o.order_date <= '2026-11-30'"
+  },
+  {
+    "id": "churn",
+    "question": "What's our customer churn rate?",
+    "naive_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN account_status = 'inactive'\n                         THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_rate_pct\nFROM customers",
+    "governed_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN cur.customer_id IS NULL\n                         THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_rate_pct,\n       COUNT(*) AS customers_in_base\nFROM (SELECT DISTINCT o.customer_id\n      FROM orders o JOIN customers c ON c.customer_id = o.customer_id\n      WHERE o.order_status = 'COMPLETE' AND c.account_type = 'STANDARD'\n        AND o.order_date >= '2024-12-01' AND o.order_date <= '2025-11-30') prior\nLEFT JOIN\n     (SELECT DISTINCT o.customer_id\n      FROM orders o JOIN customers c ON c.customer_id = o.customer_id\n      WHERE o.order_status = 'COMPLETE' AND c.account_type = 'STANDARD'\n        AND o.order_date >= '2025-12-01' AND o.order_date <= '2026-11-30') cur\n  ON cur.customer_id = prior.customer_id"
+  },
+  {
+    "id": "atlanta",
+    "question": "How did Atlanta do last quarter compared to the same quarter last year?",
+    "naive_sql": "SELECT CASE WHEN o.order_date >= '2026-01-01' THEN 'Q3 2026'\n            ELSE 'Q3 2025' END AS period,\n       ROUND(SUM(o.total_amount), 2) AS revenue\nFROM orders o\nJOIN stores s ON s.store_id = o.store_id\nWHERE s.city = 'Atlanta'\n  AND ((o.order_date >= '2025-07-01' AND o.order_date <= '2025-09-30')\n    OR (o.order_date >= '2026-07-01' AND o.order_date <= '2026-09-30'))\nGROUP BY CASE WHEN o.order_date >= '2026-01-01' THEN 'Q3 2026'\n              ELSE 'Q3 2025' END\nORDER BY period",
+    "governed_sql": "SELECT d.fiscal_period AS period,\n       ROUND(SUM(o.gross_amount - o.discount_amount\n                 - COALESCE(r.refund_amount, 0)), 2) AS net_revenue\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN dim_date d  ON d.date_key = o.order_date\nLEFT JOIN stores s  ON s.store_id = o.store_id\nLEFT JOIN cities ci ON ci.city = c.home_city AND ci.state = c.home_state\nLEFT JOIN order_returns r ON r.order_id = o.order_id\nWHERE o.order_status = 'COMPLETE'\n  AND c.account_type <> 'TEST'\n  AND d.fiscal_quarter = 3\n  AND d.fiscal_year IN (2025, 2026)\n  AND ((o.channel = 'STORE' AND s.market_id = 'M01')\n    OR (o.channel <> 'STORE' AND ci.market_id = 'M01'))\nGROUP BY d.fiscal_period\nORDER BY period"
+  },
+  {
+    "id": "margin",
+    "question": "What's our gross margin by channel?",
+    "naive_sql": "SELECT channel,\n       ROUND(100.0 * SUM(gross_amount - discount_amount)\n             / SUM(gross_amount), 1) AS gross_margin_pct\nFROM orders\nGROUP BY channel\nORDER BY channel",
+    "governed_sql": "SELECT o.channel,\n       ROUND(SUM(o.gross_amount - o.discount_amount\n                 - COALESCE(r.refund_amount, 0)), 2) AS net_revenue\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN dim_date d  ON d.date_key = o.order_date\nLEFT JOIN order_returns r ON r.order_id = o.order_id\nWHERE o.order_status = 'COMPLETE'\n  AND c.account_type <> 'TEST'\n  AND d.fiscal_year = 2026\n  AND d.fiscal_quarter = 3\nGROUP BY o.channel\nORDER BY o.channel"
+  }
+]

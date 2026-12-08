@@ -1,0 +1,11 @@
+store_id,store_name,city,state,market_id,opened_date
+S01,Ponce City Market,Atlanta,GA,M01,2017-05-01
+S02,Buckhead,Atlanta,GA,M01,2015-09-12
+S03,Decatur Square,Decatur,GA,M01,2019-04-20
+S04,Marietta Square,Marietta,GA,M01,2018-10-06
+S05,Alpharetta Avalon,Alpharetta,GA,M01,2026-03-14
+S06,Athens Downtown,Athens,GA,M02,2020-08-15
+S07,Chattanooga Northshore,Chattanooga,TN,M03,2016-03-19
+S08,Nashville 12South,Nashville,TN,M04,2018-06-02
+S09,Charlotte South End,Charlotte,NC,M05,2019-11-09
+S10,Birmingham Pepper Place,Birmingham,AL,M06,2021-05-22

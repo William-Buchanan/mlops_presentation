@@ -1,0 +1,37 @@
+<section id="pipeline">
+<div class="head">
+<p class="eyebrow">Architecture on Databricks</p>
+<h2>Resolve, plan, then compile</h2>
+</div>
+<div class="host" style="width:1664px; height:560px">
+<div class="node" style="left:0px; top:40px; width:238px; height:220px"><h3>Question</h3><p>“How did Atlanta do last quarter?”</p></div>
+<div class="node layer" style="left:285px; top:40px; width:238px; height:220px"><h3>Resolve</h3><p>Instructions compiled from the glossary: terms to entities, periods</p></div>
+<div class="node layer" style="left:570px; top:40px; width:238px; height:220px"><h3>Plan</h3><p>Metric views: certified measures and filters</p></div>
+<div class="node" style="left:855px; top:40px; width:238px; height:220px"><h3>Compile</h3><p>SQL with MEASURE(), visible in Show code</p></div>
+<div class="node" style="left:1140px; top:40px; width:238px; height:220px"><h3>Execute</h3><p>Serverless SQL warehouse, Unity Catalog permissions</p></div>
+<div class="node" style="left:1425px; top:40px; width:238px; height:220px"><h3>Answer</h3><p>Metric, period and rule, marked verified when trusted</p></div>
+<x-connector x1="238" y1="150" x2="285" y2="150" head="end" head-end="filled"></x-connector>
+<x-connector x1="523" y1="150" x2="570" y2="150" head="end" head-end="filled"></x-connector>
+<x-connector x1="808" y1="150" x2="855" y2="150" head="end" head-end="filled"></x-connector>
+<x-connector x1="1093" y1="150" x2="1140" y2="150" head="end" head-end="filled"></x-connector>
+<x-connector x1="1378" y1="150" x2="1425" y2="150" head="end" head-end="filled"></x-connector>
+<x-connector class="dash" x1="404" y1="260" x2="404" y2="380" head="end" head-end="open"></x-connector>
+<x-connector class="dash" x1="689" y1="260" x2="689" y2="380" head="end" head-end="open"></x-connector>
+<div class="node exit" style="left:150px; top:380px; width:440px; height:170px"><h3>Clarify</h3><p>No rule settles a term: Genie asks one question</p></div>
+<div class="node exit" style="left:620px; top:380px; width:480px; height:170px"><h3>Decline and route</h3><p>check_not_modeled() returns the reason and the owner</p></div>
+<p class="lbl" style="left:1160px; top:410px; width:504px; font-size:32px; color:#455064">Both exits count as successful outcomes.</p>
+</div>
+<aside>TARGET 14:15–15:30
+
+Here’s how the two layers fit around a Genie agent.
+
+A question comes in. First, resolve every term. On Databricks that happens through the agent’s instructions, which we generate from the same glossary that publishes our Pages, plus the synonyms on the metric views. If you use Genie One instead of a configured agent, this step reads the Pages directly. “Atlanta” becomes the Atlanta Metro market; “last quarter” becomes FY2026-Q3.
+
+Then plan against the metric views: pick certified measures and dimensions, and inherit their filters.
+
+Then compile. Genie writes SQL against the metric view using MEASURE(), and you can see it with Show code. It isn’t inventing business logic; it’s choosing measures and filters.
+
+Execute on the serverless SQL warehouse, with Unity Catalog permissions applied. Then answer with lineage: which metric, which period, which rule. When the answer came from one of our example queries or functions, Genie marks it as verified.
+
+Two exits matter as much as the main path. If a term is ambiguous and no rule settles it, the instructions tell Genie to ask one clarifying question. If the question needs something that isn’t modeled, Genie calls a function we wrote, check_not_modeled, which returns the reason and the owning team. Both of those are successful outcomes, and you should measure them that way.</aside>
+</section>

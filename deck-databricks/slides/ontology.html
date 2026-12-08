@@ -1,0 +1,32 @@
+<section id="ontology">
+<div class="head">
+<p class="eyebrow">Layer 2 · The ontology on Databricks</p>
+<h2>The semantic layer says how to compute. The ontology says what things are.</h2>
+</div>
+<div class="cards4">
+<div class="card rise" style="--i:1"><p class="k">Domains</p><h3>Where things belong</h3><p class="body">Groups the metric views, ontology tables and governed agent. Raw tables stay out.</p></div>
+<div class="card rise" style="--i:2"><p class="k">Pages</p><h3>What things are</h3><p class="body">A certified Page per concept, like Atlanta Metro, with synonyms and an owner.</p></div>
+<div class="card rise" style="--i:3"><p class="k">Relationships</p><h3>How they connect</h3><p class="body">A market_membership view. The attribution rule lives in fct_orders.</p></div>
+<div class="card rise" style="--i:4"><p class="k">Certification</p><h3>Which meaning wins</h3><p class="body">Certified Pages and metric views outrank anything Genie learned on its own.</p></div>
+</div>
+<p class="small">Genie Ontology (GA, November 2026). Genie One reads Pages; a Genie agent reads its instructions. One glossary in git generates both.</p>
+<aside>TARGET 9:30–10:45
+
+The semantic layer tells you how to compute things. It doesn’t tell you what the words in a question refer to. That’s the ontology’s job.
+
+An ontology is a model of the things your business talks about: the entities, how they relate, what people call them, and rules for which meaning wins when a word has more than one.
+
+Databricks made this a product last month. It’s called Genie Ontology, and it went GA in November. There are four pieces.
+
+Domains: a Peachtree domain on the Discover page that groups the assets that mean something to the business: the metric views, the ontology tables, the governed agent. The raw tables are deliberately not in it.
+
+Pages: one governed definition per business concept. Atlanta Metro, Net revenue, Active customer. Each has synonyms, an owner and the rule, and people can comment and suggest edits.
+
+Relationships are still Unity Catalog objects: a view that says which cities and stores make up each market, and the attribution rule inside the governed orders view. Pages describe; views execute.
+
+And certification: certified Pages and metric views are what Databricks calls modeled knowledge, and they take precedence over anything Genie learned from query history on its own.
+
+One honest detail: Genie One, the business-user chat, reads Pages. A configured Genie agent, the kind I’ll demo, reads its own instructions instead. So we keep one glossary in git and generate both from it: a notebook publishes the Pages, and another cell compiles the agent’s instructions. One source, two outputs.
+
+[IF PAGES AREN’T AVAILABLE ON FREE EDITION (README Day 1, step 7): keep the slide, and say “Free Edition gives us the domain but not Pages, so in the demo the same glossary goes only into the agent’s instructions. In a paid workspace it also publishes as Pages.”]</aside>
+</section>

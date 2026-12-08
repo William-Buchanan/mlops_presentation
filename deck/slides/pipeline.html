@@ -1,0 +1,37 @@
+<section id="pipeline">
+<div class="head">
+<p class="eyebrow">Architecture</p>
+<h2>Resolve, plan, then compile</h2>
+</div>
+<div class="host" style="width:1664px; height:560px">
+<div class="node" style="left:0px; top:40px; width:238px; height:220px"><h3>Question</h3><p>“How did Atlanta do last quarter?”</p></div>
+<div class="node layer" style="left:285px; top:40px; width:238px; height:220px"><h3>Resolve</h3><p>Ontology: terms to entities and periods</p></div>
+<div class="node layer" style="left:570px; top:40px; width:238px; height:220px"><h3>Plan</h3><p>Semantic layer: certified metrics, filters</p></div>
+<div class="node" style="left:855px; top:40px; width:238px; height:220px"><h3>Compile</h3><p>SQL generated from the plan</p></div>
+<div class="node" style="left:1140px; top:40px; width:238px; height:220px"><h3>Execute</h3><p>Run it, then sanity-check the result</p></div>
+<div class="node" style="left:1425px; top:40px; width:238px; height:220px"><h3>Answer</h3><p>With lineage and a confidence score</p></div>
+<x-connector x1="238" y1="150" x2="285" y2="150" head="end" head-end="filled"></x-connector>
+<x-connector x1="523" y1="150" x2="570" y2="150" head="end" head-end="filled"></x-connector>
+<x-connector x1="808" y1="150" x2="855" y2="150" head="end" head-end="filled"></x-connector>
+<x-connector x1="1093" y1="150" x2="1140" y2="150" head="end" head-end="filled"></x-connector>
+<x-connector x1="1378" y1="150" x2="1425" y2="150" head="end" head-end="filled"></x-connector>
+<x-connector class="dash" x1="404" y1="260" x2="404" y2="380" head="end" head-end="open"></x-connector>
+<x-connector class="dash" x1="689" y1="260" x2="689" y2="380" head="end" head-end="open"></x-connector>
+<div class="node exit" style="left:150px; top:380px; width:440px; height:170px"><h3>Clarify</h3><p>Ambiguous and no rule settles it: ask one question</p></div>
+<div class="node exit" style="left:620px; top:380px; width:480px; height:170px"><h3>Decline and route</h3><p>Needs something not modeled: say so and name the owner</p></div>
+<p class="lbl" style="left:1160px; top:410px; width:504px; font-size:32px; color:#455064">Both exits count as successful outcomes.</p>
+</div>
+<aside>TARGET 14:15–15:30
+
+Here’s how the two layers fit into an agent.
+
+A question comes in. First, resolve every term through the ontology: “Atlanta” becomes a market, “last quarter” becomes FY2026 Q3.
+
+Then plan against the semantic layer: pick certified metrics and dimensions, and inherit their filters.
+
+Then compile SQL. Ideally the semantic layer generates the SQL from the plan, rather than the model writing it free-hand. In the demo the model writes it, guided by the layers, so you can see both.
+
+Execute, sanity-check the result, and answer with lineage: which metric, which definition, which period.
+
+Two exits matter as much as the main path. If a term is ambiguous and no rule settles it, ask one clarifying question. If the question needs something that isn’t modeled, decline and route it to the owner. Both of those are successful outcomes, and you should measure them that way.</aside>
+</section>
