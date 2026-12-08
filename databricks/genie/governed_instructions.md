@@ -30,6 +30,19 @@ Today is 2026-11-30 for all date logic. The data ends on that date.
 
 ## Glossary
 
-(paste the output of the last cell of 01_governed_layer here)
+- "Atlanta" means The Atlanta Metro market (7 cities, 5 stores) (orders_metrics.market = "Atlanta Metro"). Default whenever the question is about revenue, growth or customers. Owner: Data Governance.
+- "ATL, metro Atlanta, the Atlanta market" means The Atlanta Metro market (orders_metrics.market = "Atlanta Metro"). Always. Owner: Data Governance.
+- "city of Atlanta" means Only the city of Atlanta itself (store city or customer home_city = "Atlanta"). Only when the user says "city of Atlanta" or names an address. Owner: Data Governance.
+- "quarter" means Fiscal quarter. The fiscal year starts Feb 1 (fiscal_period). Always. Never use calendar quarters. Owner: Finance.
+- "last quarter" means FY2026-Q3, 2026-08-01 to 2026-10-31 (fiscal_period = "FY2026-Q3"). As of 2026-11-30, the demo date. Owner: Finance.
+- "same quarter last year" means FY2025-Q3 (fiscal_period = "FY2025-Q3"). When compared with FY2026-Q3. Owner: Finance.
+- "revenue, sales, net sales, top line" means Net Revenue (orders_metrics.net_revenue). Always. Never total_amount, which includes tax and shipping. Owner: Finance (Controller).
+- "bookings, gross sales" means Gross Sales (orders_metrics.gross_sales). Always. Owner: Finance.
+- "AOV, basket size" means Average Order Value (orders_metrics.average_order_value). Always. Owner: Finance.
+- "customer" means A STANDARD account (customer_metrics). EMPLOYEE and TEST accounts are never customers. Owner: RevOps.
+- "active customers" means STANDARD customers with a COMPLETE order in the last 90 days (customer_metrics.active_customers). Always. Never use account_status, a stale CRM flag. Owner: RevOps.
+- "churn, attrition, customer loss" means 12-month customer churn rate (customer_metrics.customer_churn_rate_12m). Churn is customers leaving, not orders being cancelled. Owner: RevOps.
+- "cancellation rate" means Order cancellation rate (orders_metrics.order_cancellation_rate). Only when the user asks about cancelled orders. Owner: Operations.
+- "margin, gross margin, profit, GM, COGS" means Not modeled: product cost is not in the warehouse (check_not_modeled()). Decline and route to Finance FP&A. Never estimate it. Owner: Finance FP&A.
 
 ---
