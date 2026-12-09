@@ -161,3 +161,12 @@ section.with-foot { padding: 128px 128px 160px; }
 .bx.key .t { color: var(--blue-ink); font-weight: 600; }
 .bx.code { background: #131925; border-color: #131925; padding: 4px; }
 .bx.code .t { font-size: 24px; font-weight: 600; color: #F3F5F8; }
+
+/* closing joke (hardest-joke, hardest-human): the answer slot stays put across both slides */
+.punch-wrap { display: flex; flex-direction: column; gap: 40px; }
+.punch { font-size: 120px; font-weight: 700; line-height: 1.05; letter-spacing: -2px; color: var(--orange-on-dark); }
+.punch.fragment { opacity: 0; transform: translateY(24px); transition: opacity 400ms ease, transform 400ms ease; }
+.punch.fragment.visible { opacity: 1; transform: translateY(0px); }
+.punch-foot { min-height: 112px; }
+.punch-foot .fragment { opacity: 0; transition: opacity 400ms ease; }
+.punch-foot .fragment.visible { opacity: 1; }

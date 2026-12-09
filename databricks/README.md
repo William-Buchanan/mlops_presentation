@@ -37,7 +37,7 @@ runs are what use the quota, so they're spread across days.
 2. Open **SQL Warehouses**, open the warehouse, and set **Auto stop** to the lowest value it allows. This is the biggest quota saver.
 3. Get the files in. Use either option:
    - **Git folder (preferred):** go to **Workspace > Create > Git folder** and paste the repo URL. A private repo needs a GitHub token under **Settings > Linked accounts** first.
-   - **Upload:** go to **Workspace > Import** and import the three notebooks. Then, in **Catalog**, open `workspace` > `default` and create a volume called `peachtree_landing`. Upload the seven CSVs from `data/csv/` to it.
+   - **Upload:** go to **Workspace > Import** and import the four notebooks (`00` to `03`). Then, in **Catalog**, open `workspace` > `default` and create a volume called `peachtree_landing`. Upload the seven CSVs from `data/csv/` to it.
 4. Open `00_load_raw` and attach serverless compute. If you used the upload option, set the `csv_dir` widget to `/Volumes/workspace/default/peachtree_landing`. **Run all**. All seven lines should end in `ok`.
 5. Open `01_governed_layer`, attach the **SQL warehouse**, and **Run all**. The smoke test should show 841440.53 and 2514.
 6. Open `02_verify` on the SQL warehouse and **Run all**. Every row of the last cell should say `PASS`.
